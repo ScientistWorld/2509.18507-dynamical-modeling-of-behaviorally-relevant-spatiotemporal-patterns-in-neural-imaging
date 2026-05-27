@@ -3,26 +3,26 @@
     "synthetic_attention_ablation": {
       "results": {
         "sbind": {
-          "behavior_mse": 0.2431606948375702,
-          "behavior_r2": 0.7712178613845706,
-          "neural_mse": 0.18087974190711975,
-          "neural_r2": 0.8347083116208434
+          "behavior_mse": 0.6336422562599182,
+          "behavior_r2": 0.37829787810039095,
+          "neural_mse": 0.1274946630001068,
+          "neural_r2": 0.8845592404135352
         },
         "sbind_noatt": {
-          "behavior_mse": 0.6313009262084961,
-          "behavior_r2": 0.40602909891883765,
-          "neural_mse": 0.2544652819633484,
-          "neural_r2": 0.7674643051976646
+          "behavior_mse": 0.21251049637794495,
+          "behavior_r2": 0.7914939759842401,
+          "neural_mse": 0.09666664153337479,
+          "neural_r2": 0.9124726453270129
         }
       }
     },
     "synthetic_wfci_core": {
       "results": {
         "sbind": {
-          "behavior_mse": 0.2431606948375702,
-          "behavior_r2": 0.7712178613845706,
-          "neural_mse": 0.18087974190711975,
-          "neural_r2": 0.8347083116208434
+          "behavior_mse": 0.6336422562599182,
+          "behavior_r2": 0.37829787810039095,
+          "neural_mse": 0.1274946630001068,
+          "neural_r2": 0.8845592404135352
         }
       }
     }
