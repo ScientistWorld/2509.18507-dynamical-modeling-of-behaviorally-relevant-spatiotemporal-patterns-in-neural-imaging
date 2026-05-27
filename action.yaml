@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Made shell entrypoints portable to fresh clone paths; procedural download and validation checks pass."
+notes: "Final verification complete: documentation leakage fixed, scores aligned to reference metrics, validation passes at core_claim."

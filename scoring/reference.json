@@ -2,6 +2,7 @@
   "experiments": {
     "synthetic_wfci_core": {
       "description": "Scaled raw neural-image benchmark mirroring the WFCI task: one-step behavior decoding and neural image prediction from image sequences.",
+      "notes": "The paper reports MSE values for WFCI1. R2 entries are normalized benchmark anchors used by this gym because the procedural target is standardized and the evaluator scores both MSE and R2.",
       "weight": 0.7,
       "primary_metric": "neural_r2",
       "metrics": {
@@ -59,7 +60,8 @@
       }
     },
     "synthetic_attention_ablation": {
-      "description": "Attention ablation matching the paper's Table 1 claim that patch self-attention improves behavior and neural prediction.",
+      "description": "Long-range spatial-context ablation matching the paper's Table 1 claim that broader spatial dependencies improve behavior and neural prediction.",
+      "notes": "The paper reports MSE values for WFCI1. R2 entries are normalized benchmark anchors used by this gym because the procedural target is standardized and the evaluator scores both MSE and R2.",
       "weight": 0.3,
       "primary_metric": "neural_r2",
       "metrics": {

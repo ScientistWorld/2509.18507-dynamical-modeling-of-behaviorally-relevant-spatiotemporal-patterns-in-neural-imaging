@@ -6,4 +6,4 @@ Tests whether a system can jointly predict continuous behavior and future neural
 The auxiliary score file includes a simple linear image-history baseline when run. The baseline is not a paper method, but it verifies that the procedural task is not trivially solved by low-dimensional linear prediction.
 
 ## synthetic_attention_ablation
-Tests the value of long-range spatial dependencies by comparing the same staged raw-image dynamical model with and without global patch attention. This experiment supports the paper's component claim that local recurrent processing alone is not enough for the best joint behavior and neural prediction.
+Tests whether access to long-range spatial context improves joint behavior and neural-image prediction compared with a matched local-context variant. The comparison is intended to show whether whole-image dependencies matter on this benchmark, not just local temporal smoothing.

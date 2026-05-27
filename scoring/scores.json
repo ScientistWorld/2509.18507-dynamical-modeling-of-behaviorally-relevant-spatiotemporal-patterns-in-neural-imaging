@@ -3,26 +3,35 @@
     "synthetic_attention_ablation": {
       "results": {
         "sbind": {
-          "behavior_mse": 0.19838041067123413,
-          "behavior_r2": 0.8133501924009063,
-          "neural_mse": 0.15822279453277588,
-          "neural_r2": 0.8554126913554277
+          "behavior_min_dim_r2": 0.7684131284036653,
+          "behavior_mse": 0.1983804232497446,
+          "behavior_r2": 0.8133501877950851,
+          "neural_delta_mse": 0.2240663758714843,
+          "neural_gradient_mse": 0.10763516384600663,
+          "neural_mse": 0.15822282062886217,
+          "neural_r2": 0.855412693520119
         },
         "sbind_noatt": {
-          "behavior_mse": 0.33673611283302307,
-          "behavior_r2": 0.6831757332101052,
-          "neural_mse": 0.14921432733535767,
-          "neural_r2": 0.8636448192538128
+          "behavior_min_dim_r2": 0.5509464787185512,
+          "behavior_mse": 0.3367360989602444,
+          "behavior_r2": 0.683175745852603,
+          "neural_delta_mse": 0.23067680541189872,
+          "neural_gradient_mse": 0.10590006977317921,
+          "neural_mse": 0.14921434367842157,
+          "neural_r2": 0.8636448272450357
         }
       }
     },
     "synthetic_wfci_core": {
       "results": {
         "sbind": {
-          "behavior_mse": 0.19838041067123413,
-          "behavior_r2": 0.8133501924009063,
-          "neural_mse": 0.15822279453277588,
-          "neural_r2": 0.8554126913554277
+          "behavior_min_dim_r2": 0.7684131284036653,
+          "behavior_mse": 0.1983804232497446,
+          "behavior_r2": 0.8133501877950851,
+          "neural_delta_mse": 0.2240663758714843,
+          "neural_gradient_mse": 0.10763516384600663,
+          "neural_mse": 0.15822282062886217,
+          "neural_r2": 0.855412693520119
         }
       }
     }

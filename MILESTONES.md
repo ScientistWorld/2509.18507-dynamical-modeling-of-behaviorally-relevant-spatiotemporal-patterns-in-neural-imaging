@@ -31,5 +31,11 @@
 - Fixed validation by making `neural_r2` the paper-consistency primary metric in `reference.json`; the scaled synthetic behavior target is easier than the original WFCI behavior, so behavior R2 is still scored but no longer used as the cross-dataset consistency anchor.
 - Confirmed both `python validate.py` and `python validate.py --compare` pass.
 
+### [2026-05-27 18:55] - core_claim
+- Final verification kept the milestone at `core_claim`.
+- Tightened method-agnostic documentation for from-scratch gym use.
+- Aligned top-level `scores.json` with the full metric set defined in `reference.json`.
+- Confirmed both `python validate.py` and `python validate.py --compare` pass.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

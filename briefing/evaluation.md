@@ -6,10 +6,10 @@ Behavior decoding is scored with MSE and R2 for continuous behavior. Lower behav
 
 ## Baselines and Targets
 
-The paper reports WFCI1 SBIND behavior MSE 0.4955, behavior R2 0.5059, neural MSE 0.0414, and neural R2 0.8724. A representative paper baseline, DPAD with LocaNMF preprocessing, reports behavior MSE 0.5877, behavior R2 0.4128, neural MSE 0.0543, and neural R2 0.8697 on WFCI1.
+The paper's WFCI1 headline table reports behavior MSE 0.4955 and neural MSE 0.0414 for the proposed system. A representative published baseline reports behavior MSE 0.5877 and neural MSE 0.0543 on the same setting.
 
 This benchmark uses a scaled procedural neural-imaging dataset because the raw public neuroscience datasets are large and require substantial preprocessing. The score file keeps the same metric names and output contract.
 
 ## Evaluation Protocol
 
-Run `scripts/download.sh` once to create the deterministic dataset, run a method that writes `checkpoints/<run>/predictions.npz`, then run `scripts/evaluate.sh`. The default evaluator scores the SBIND reproduction in `checkpoints/sbind_synthetic/predictions.npz` and the PCA-ridge baseline in `checkpoints/baseline_pca_ridge/predictions.npz`, writing `scoring/scores.json`.
+Run `scripts/download.sh` once to create the deterministic dataset, run a method that writes `checkpoints/<run>/predictions.npz`, then run `scripts/evaluate.sh`. The evaluator reads prediction artifacts only and writes `scoring/scores.json`.

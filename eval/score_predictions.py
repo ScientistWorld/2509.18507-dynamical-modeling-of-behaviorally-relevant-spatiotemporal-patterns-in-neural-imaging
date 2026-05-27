@@ -17,13 +17,41 @@ def r2(pred: np.ndarray, true: np.ndarray) -> float:
     return float(1.0 - ss_res / (ss_tot + 1e-12))
 
 
+def behavior_min_dim_r2(pred: np.ndarray, true: np.ndarray) -> float:
+    pred_flat = pred.reshape(-1, pred.shape[-1])
+    true_flat = true.reshape(-1, true.shape[-1])
+    scores = [r2(pred_flat[:, dim], true_flat[:, dim]) for dim in range(true_flat.shape[-1])]
+    return float(np.min(scores))
+
+
+def neural_gradient_mse(pred: np.ndarray, true: np.ndarray) -> float:
+    pred_dy = np.diff(pred, axis=-2)
+    true_dy = np.diff(true, axis=-2)
+    pred_dx = np.diff(pred, axis=-1)
+    true_dx = np.diff(true, axis=-1)
+    return float(0.5 * (np.mean((pred_dy - true_dy) ** 2) + np.mean((pred_dx - true_dx) ** 2)))
+
+
+def neural_delta_mse(pred: np.ndarray, true: np.ndarray) -> float:
+    if pred.shape[1] < 2:
+        raise ValueError("Prediction arrays need at least two time steps for temporal-delta scoring")
+    return mse(np.diff(pred, axis=1), np.diff(true, axis=1))
+
+
 def score_file(path: Path) -> dict[str, float]:
     data = np.load(path)
+    pred_y = data["pred_y"]
+    true_y = data["true_y"]
+    pred_z = data["pred_z"]
+    true_z = data["true_z"]
     return {
-        "behavior_mse": mse(data["pred_z"], data["true_z"]),
-        "behavior_r2": r2(data["pred_z"], data["true_z"]),
-        "neural_mse": mse(data["pred_y"], data["true_y"]),
-        "neural_r2": r2(data["pred_y"], data["true_y"]),
+        "behavior_mse": mse(pred_z, true_z),
+        "behavior_r2": r2(pred_z, true_z),
+        "behavior_min_dim_r2": behavior_min_dim_r2(pred_z, true_z),
+        "neural_mse": mse(pred_y, true_y),
+        "neural_r2": r2(pred_y, true_y),
+        "neural_gradient_mse": neural_gradient_mse(pred_y, true_y),
+        "neural_delta_mse": neural_delta_mse(pred_y, true_y),
     }
 
 
