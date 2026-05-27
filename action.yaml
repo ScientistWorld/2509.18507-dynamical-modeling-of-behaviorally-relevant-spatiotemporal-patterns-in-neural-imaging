@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: ""
+notes: "Rerun scaled SBIND with a more paper-faithful 8-head 256-dim patch attention block, 80 epochs, no-attention ablation, and official PCA-ridge diagnostic scoring."
