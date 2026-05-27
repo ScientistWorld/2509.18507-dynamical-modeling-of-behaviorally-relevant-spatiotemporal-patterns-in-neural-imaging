@@ -3,7 +3,7 @@
     "synthetic_wfci_core": {
       "description": "Scaled raw neural-image benchmark mirroring the WFCI task: one-step behavior decoding and neural image prediction from image sequences.",
       "weight": 0.7,
-      "primary_metric": "behavior_mse",
+      "primary_metric": "behavior_r2",
       "metrics": {
         "behavior_mse": {
           "higher_is_better": false,
@@ -42,7 +42,7 @@
     "synthetic_attention_ablation": {
       "description": "Attention ablation matching the paper's Table 1 claim that patch self-attention improves behavior and neural prediction.",
       "weight": 0.3,
-      "primary_metric": "behavior_mse",
+      "primary_metric": "behavior_r2",
       "metrics": {
         "behavior_mse": {
           "higher_is_better": false,
