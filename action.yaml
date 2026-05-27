@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim
-notes: "Final verification complete: documentation leakage fixed, scores aligned to reference metrics, validation passes at core_claim."
+notes: "Run a core_claim_plus expansion on a second deterministic 40x40 raw-image setting: train SBIND, no-attention ablation, and PCA-ridge diagnostic; write scoring/scores_plus.json."
