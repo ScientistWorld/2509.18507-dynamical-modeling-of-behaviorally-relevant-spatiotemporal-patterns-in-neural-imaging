@@ -1,0 +1,66 @@
+{
+  "experiments": {
+    "synthetic_attention_ablation": {
+      "results": {
+        "pca_ridge": {
+          "behavior_min_dim_r2": 0.5642851522114886,
+          "behavior_mse": 0.21298952400684357,
+          "behavior_r2": 0.815660927264265,
+          "neural_delta_mse": 0.18996089696884155,
+          "neural_gradient_mse": 0.09829108417034149,
+          "neural_mse": 0.11700363457202911,
+          "neural_r2": 0.8981882372846378
+        },
+        "sbind": {
+          "behavior_min_dim_r2": 0.4593109526077074,
+          "behavior_mse": 0.21835438907146454,
+          "behavior_r2": 0.8110177207271362,
+          "neural_delta_mse": 0.2132009118795395,
+          "neural_gradient_mse": 0.1078580841422081,
+          "neural_mse": 0.15221112966537476,
+          "neural_r2": 0.8675521217886158
+        },
+        "sbind_noatt": {
+          "behavior_min_dim_r2": -0.09244366705934115,
+          "behavior_mse": 0.37607547640800476,
+          "behavior_r2": 0.6745126232259081,
+          "neural_delta_mse": 0.21996352076530457,
+          "neural_gradient_mse": 0.10608474910259247,
+          "neural_mse": 0.14438174664974213,
+          "neural_r2": 0.8743649255740572
+        }
+      }
+    },
+    "synthetic_wfci_core": {
+      "results": {
+        "pca_ridge": {
+          "behavior_min_dim_r2": 0.5642851522114886,
+          "behavior_mse": 0.21298952400684357,
+          "behavior_r2": 0.815660927264265,
+          "neural_delta_mse": 0.18996089696884155,
+          "neural_gradient_mse": 0.09829108417034149,
+          "neural_mse": 0.11700363457202911,
+          "neural_r2": 0.8981882372846378
+        },
+        "sbind": {
+          "behavior_min_dim_r2": 0.4593109526077074,
+          "behavior_mse": 0.21835438907146454,
+          "behavior_r2": 0.8110177207271362,
+          "neural_delta_mse": 0.2132009118795395,
+          "neural_gradient_mse": 0.1078580841422081,
+          "neural_mse": 0.15221112966537476,
+          "neural_r2": 0.8675521217886158
+        },
+        "sbind_noatt": {
+          "behavior_min_dim_r2": -0.09244366705934115,
+          "behavior_mse": 0.37607547640800476,
+          "behavior_r2": 0.6745126232259081,
+          "neural_delta_mse": 0.21996352076530457,
+          "neural_gradient_mse": 0.10608474910259247,
+          "neural_mse": 0.14438174664974213,
+          "neural_r2": 0.8743649255740572
+        }
+      }
+    }
+  }
+}
