@@ -49,7 +49,7 @@ def generate_dataset(
     behavior = np.zeros((sequences, seq_len, behavior_dims), dtype=np.float32)
 
     for s in range(sequences):
-        beh = rng.normal(0.0, 0.35, size=behavior_dims).astype(np.float32)
+        latent = rng.normal(0.0, 0.45, size=4).astype(np.float32)
         resid = rng.normal(0.0, 0.35, size=3).astype(np.float32)
         phase = rng.uniform(-np.pi, np.pi)
         previous_image = np.zeros((image_size, image_size), dtype=np.float32)
@@ -59,35 +59,53 @@ def generate_dataset(
                     np.sin(0.17 * t + phase),
                     np.cos(0.11 * t - 0.5 * phase),
                     np.sin(0.07 * t + 0.3 * phase),
+                    np.cos(0.05 * t + 0.4 * phase),
                 ],
                 dtype=np.float32,
             )
-            beh = (
-                np.array([[0.86, 0.08, -0.05], [-0.04, 0.82, 0.10], [0.07, -0.06, 0.80]], dtype=np.float32)
-                @ beh
-                + 0.18 * driver
-                + rng.normal(0.0, 0.035, size=behavior_dims).astype(np.float32)
+            latent = (
+                np.array(
+                    [
+                        [0.78, 0.10, -0.05, 0.03],
+                        [-0.07, 0.75, 0.12, -0.04],
+                        [0.04, -0.09, 0.80, 0.06],
+                        [0.08, 0.02, -0.06, 0.74],
+                    ],
+                    dtype=np.float32,
+                )
+                @ latent
+                + 0.16 * driver
+                + rng.normal(0.0, 0.04, size=4).astype(np.float32)
             )
             resid = (
                 np.array([[0.72, -0.08, 0.05], [0.10, 0.76, -0.04], [-0.06, 0.07, 0.70]], dtype=np.float32)
                 @ resid
                 + rng.normal(0.0, 0.13, size=3).astype(np.float32)
             )
+            nonlinear_behavior = np.array(
+                [
+                    latent[0] * latent[1] + 0.25 * np.sin(1.8 * latent[2]),
+                    latent[2] * latent[3] - 0.20 * np.cos(1.5 * latent[0]),
+                    np.tanh(latent[0] - latent[2]) + 0.35 * latent[1] * latent[3],
+                ],
+                dtype=np.float32,
+            )
             current = (
-                beh[0] * fields[0]
-                + beh[1] * fields[1]
-                + beh[2] * fields[2]
+                latent[0] * fields[0]
+                + latent[1] * fields[1]
+                + latent[2] * fields[2]
+                + latent[3] * fields[3]
                 + resid[0] * fields[3]
                 + resid[1] * fields[4]
                 + resid[2] * fields[5]
-                + 0.16 * np.tanh(beh[0] * beh[1]) * global_pattern
-                + 0.08 * np.sin(beh[2] + resid[0]) * diagonal
+                + 0.10 * np.sin(latent[0] * latent[2]) * global_pattern
+                + 0.08 * np.sin(latent[3] + resid[0]) * diagonal
                 + 0.18 * previous_image
                 + rng.normal(0.0, 0.05, size=(image_size, image_size)).astype(np.float32)
             )
             previous_image = current.astype(np.float32)
             images[s, t, 0] = previous_image
-            behavior[s, t] = beh + rng.normal(0.0, 0.025, size=behavior_dims)
+            behavior[s, t] = nonlinear_behavior + rng.normal(0.0, 0.025, size=behavior_dims)
 
     img_mean = images.mean(axis=(0, 1, 3, 4), keepdims=True)
     img_std = images.std(axis=(0, 1, 3, 4), keepdims=True) + 1e-6
@@ -105,7 +123,13 @@ def generate_dataset(
         "test_idx": order[n_train + n_val :],
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(output, images=images.astype(np.float32), behavior=behavior.astype(np.float32), **splits)
+    np.savez_compressed(
+        output,
+        images=images.astype(np.float32),
+        behavior=behavior.astype(np.float32),
+        data_version=np.array([2], dtype=np.int32),
+        **splits,
+    )
 
 
 def main() -> None:

@@ -32,16 +32,22 @@ def main() -> None:
     parser.add_argument("--sbind", type=Path, default=Path("checkpoints/sbind_synthetic/predictions.npz"))
     parser.add_argument("--baseline", type=Path, default=Path("checkpoints/baseline_pca_ridge/predictions.npz"))
     parser.add_argument("--output", type=Path, default=Path("scoring/scores.json"))
+    parser.add_argument("--aux-output", type=Path, default=Path("scoring/auxiliary_scores.json"))
     args = parser.parse_args()
-    results = {}
+    official_results = {}
+    auxiliary_results = {}
     if args.baseline.exists():
-        results["pca_ridge"] = score_file(args.baseline)
+        auxiliary_results["pca_ridge"] = score_file(args.baseline)
     if args.sbind.exists():
-        results["sbind"] = score_file(args.sbind)
-    scores = {"experiments": {"synthetic_wfci_core": {"results": results}}}
+        official_results["sbind"] = score_file(args.sbind)
+    scores = {"experiments": {"synthetic_wfci_core": {"results": official_results}}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w") as f:
         json.dump(scores, f, indent=2, sort_keys=True)
+    if auxiliary_results:
+        aux_scores = {"experiments": {"synthetic_wfci_core": {"results": auxiliary_results}}}
+        with args.aux_output.open("w") as f:
+            json.dump(aux_scores, f, indent=2, sort_keys=True)
     print(json.dumps(scores, indent=2, sort_keys=True))
 
 

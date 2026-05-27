@@ -12,12 +12,8 @@
 # Estimated total download size: 0 GB (procedural local benchmark)
 # Estimated disk usage after extraction: < 50 MB
 #
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# The benchmark data are procedural and are generated into workspace-local
+# paths so a fresh clone can reproduce the environment without external files.
 
 set -euo pipefail
 
@@ -25,6 +21,10 @@ cd /home/user
 
 mkdir -p data/downloads
 
-if [ ! -e data/downloads/synthetic_sbind.npz ]; then
+DATA_VERSION=2
+VERSION_FILE=data/downloads/synthetic_sbind.version
+
+if [ ! -e data/downloads/synthetic_sbind.npz ] || [ ! -e "$VERSION_FILE" ] || [ "$(cat "$VERSION_FILE")" != "$DATA_VERSION" ]; then
   python data/synthetic_sbind_data.py --output data/downloads/synthetic_sbind.npz
+  printf '%s\n' "$DATA_VERSION" > "$VERSION_FILE"
 fi

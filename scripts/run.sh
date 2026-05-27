@@ -15,5 +15,5 @@ cd /home/user
 
 bash scripts/download.sh
 python -m baseline.persistence
-python -m method.train_sbind --epochs 8 --batch-size 8
+python -m method.train_sbind --epochs 35 --batch-size 8
 bash scripts/evaluate.sh

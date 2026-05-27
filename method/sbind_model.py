@@ -109,8 +109,8 @@ class Recurrence(nn.Module):
 
 @dataclass
 class SBINDConfig:
-    n1: int = 4
-    n2: int = 4
+    n1: int = 8
+    n2: int = 8
     patch_size: int = 4
     use_attention: bool = True
     behavior_dims: int = 3

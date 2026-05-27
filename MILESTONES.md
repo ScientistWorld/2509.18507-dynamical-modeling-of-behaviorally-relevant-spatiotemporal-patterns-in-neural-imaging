@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -19,5 +19,10 @@
 - Read the paper and extracted the SBIND architecture, two-phase training, losses, datasets, and reported WFCI/fUSI metrics.
 - Implemented a scaled SBIND benchmark environment and prepared the first containerized test job.
 
+### [2026-05-27 17:25] - method_runs
+- The scaled SBIND implementation executed end-to-end in the compute container on GPU.
+- The run produced a checkpoint, predictions, train summary, and `scoring/scores.json`.
+- The first synthetic task was too easy for the auxiliary linear PCA-ridge diagnostic, so the data generator and next run were revised before claiming `core_claim`.
+
 ## Stop Justification
-- Not stopped; first execution job is being submitted.
+- Not stopped; iterating toward `core_claim`.
