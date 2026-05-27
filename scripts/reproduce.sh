@@ -19,6 +19,6 @@ set -euo pipefail
 cd /home/user
 
 bash scripts/download.sh
-python baseline/persistence.py
-python method/train_sbind.py
+python -m baseline.persistence
+python -m method.train_sbind --epochs 35 --batch-size 8
 bash scripts/evaluate.sh

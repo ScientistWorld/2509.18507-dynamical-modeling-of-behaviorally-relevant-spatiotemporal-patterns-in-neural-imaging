@@ -80,7 +80,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path, default=Path("data/downloads/synthetic_sbind.npz"))
     parser.add_argument("--outdir", type=Path, default=Path("checkpoints/sbind_synthetic"))
-    parser.add_argument("--epochs", type=int, default=18)
+    parser.add_argument("--epochs", type=int, default=35)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--no-attention", action="store_true")
     parser.add_argument("--seed", type=int, default=13)

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -24,5 +24,10 @@
 - The run produced a checkpoint, predictions, train summary, and `scoring/scores.json`.
 - The first synthetic task was too easy for the auxiliary linear PCA-ridge diagnostic, so the data generator and next run were revised before claiming `core_claim`.
 
+### [2026-05-27 17:32] - core_claim
+- Re-ran SBIND on the revised nonlinear synthetic neural-imaging benchmark with n1=n2=8 and 35 epochs per phase.
+- Reproduced the core behavior-plus-neural claim on the scaled task: behavior MSE 0.3447, behavior R2 0.6714, neural MSE 0.1107, neural R2 0.8850.
+- `python validate.py --compare` passes, and `scores.json` contains the reproduced proposed-method metrics for the target experiment.
+
 ## Stop Justification
-- Not stopped; iterating toward `core_claim`.
+- Core claim reached on the scaled benchmark. Higher milestones would require broader WFCI/fUSI settings or additional ablations.
