@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun scaled SBIND with a more paper-faithful 8-head 256-dim patch attention block, 80 epochs, no-attention ablation, and official PCA-ridge diagnostic scoring."
+notes: "Continuation audit confirmed current artifacts remain method_runs; submit the prepared scaled SBIND rerun with paper-faithful 8-head 256-dim patch attention, 80 epochs, no-attention ablation, and official PCA-ridge diagnostic scoring."
