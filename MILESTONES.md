@@ -25,4 +25,4 @@
 - SBIND maintained nontrivial neural image prediction with neural R2 0.8390 while the same evaluation also showed the expected attention-ablation gap.
 
 ## Stop Justification
-- Completed at `core_claim`: the paper's actual staged ConvRNN plus patch-attention SBIND computation runs end-to-end and supports the central joint behavior/neural prediction claim on the scaled benchmark.
+- Completed at milestone `core_claim`.

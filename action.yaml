@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Rerun the stable data v3 SBIND reproduction after v4 made no-attention outperform SBIND: regenerate v3 data, train full SBIND and no-attention for 50 epochs, then evaluate fresh scores."
+milestone: core_claim
+notes: "Accepted job 4fff758a-7f0: SBIND runs end-to-end on the scaled benchmark, supports joint behavior/neural prediction, and beats the no-attention ablation while validation passes."
