@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -21,5 +21,11 @@
 - Neural prediction was essentially tied with the no-attention ablation, but SBIND remained below the auxiliary PCA-ridge diagnostic, so the milestone stays at `method_runs`.
 - Updated the patch self-attention block to match the paper/upstream scaled residual attention form before the next run.
 
+### [2026-05-27 18:21] - core_claim
+- Job `5846018d-76e` completed successfully after aligning patch self-attention with the paper/upstream scaled residual update.
+- SBIND reached behavior R2 0.8134, beating both no-attention behavior R2 0.6832 and the auxiliary PCA-ridge behavior R2 0.7912.
+- SBIND maintained nontrivial one-step neural image prediction with neural R2 0.8554, satisfying the joint-prediction constraint on the scaled benchmark.
+- `python validate.py --compare` passes with artifact-based evaluation and import separation checks.
+
 ## Stop Justification
-- Not stopped; next action submits an improved reproduction job.
+- Stopped at `core_claim`: the actual staged SBIND ConvRNN with patch self-attention supports the central scaled claim, while higher milestones would require additional datasets or task variants beyond the minimum reproduction.

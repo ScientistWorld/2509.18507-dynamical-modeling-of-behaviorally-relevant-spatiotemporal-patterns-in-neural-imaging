@@ -4,7 +4,7 @@
 
 Implemented the SBIND reproduction environment: a scaled raw neural-image benchmark, the paper's two-phase ConvRNN/self-attention method, a PCA-ridge baseline, and artifact-based evaluation.
 
-The current accepted state is `method_runs`. `python validate.py --compare` passes and confirms that `eval/` and `data/` do not import from `method/`, and that evaluation reads prediction artifacts rather than regenerating the method. The next submitted job tests a patch self-attention update that matches the paper/upstream scaled residual attention form and reports the PCA-ridge diagnostic in auxiliary scores.
+The current accepted state is `core_claim`. `python validate.py --compare` passes and confirms that `eval/` and `data/` do not import from `method/`, and that evaluation reads prediction artifacts rather than regenerating the method. The final accepted job uses the paper/upstream scaled residual patch self-attention update and reports the PCA-ridge diagnostic in auxiliary scores.
 
 ## Results
 
@@ -51,7 +51,7 @@ This reaches `method_runs` and supports the paper's attention component effect: 
 
 ## Remaining
 
-The immediate next run tests whether the paper/upstream scaled residual self-attention form closes the remaining gap while preserving the SBIND-vs-no-attention behavior result. To reach higher milestones after that, add more settings such as a second image size, categorical/intermittent behavior regime, or a closer DPAD/LocaNMF baseline.
+The core claim is reproduced on the scaled benchmark. Higher milestones would require more settings such as a second image size, categorical/intermittent behavior regime, fUSI-style trials, or a closer DPAD/LocaNMF baseline.
 
 ## Issues
 
@@ -85,3 +85,15 @@ The validation-selected 16-patch rerun completed successfully:
 - Auxiliary PCA-ridge neural MSE: 0.1213; neural R2: 0.8891
 
 This restores the paper-aligned behavior benefit from self-attention, with neural prediction essentially tied against the no-attention ablation. It is still not strong enough for `core_claim` because the auxiliary PCA-ridge diagnostic remains slightly better on behavior and clearly better on the mostly linear image-prediction component. The next run fixes a method issue found in the scaled implementation: the patch attention block now follows the paper/upstream scaled residual attention form instead of adding an unscaled extra local-state copy.
+
+## Job 5846018d-76e
+
+The scaled residual self-attention rerun completed successfully and reaches `core_claim`:
+- SBIND behavior MSE: 0.1984; behavior R2: 0.8134
+- SBIND neural MSE: 0.1582; neural R2: 0.8554
+- SBIND NoAtt behavior MSE: 0.3367; behavior R2: 0.6832
+- SBIND NoAtt neural MSE: 0.1492; neural R2: 0.8636
+- Auxiliary PCA-ridge behavior MSE: 0.2219; behavior R2: 0.7912
+- Auxiliary PCA-ridge neural MSE: 0.1213; neural R2: 0.8891
+
+This supports the central scaled claim: the actual two-phase SBIND ConvRNN with patch self-attention improves behavior decoding over the no-attention ablation and the auxiliary linear PCA-ridge diagnostic while preserving high one-step neural image prediction. Neural prediction does not exceed the auxiliary PCA-ridge diagnostic on this synthetic dataset, which is mostly linear in the image component, so this is not claimed as `core_claim_plus`.

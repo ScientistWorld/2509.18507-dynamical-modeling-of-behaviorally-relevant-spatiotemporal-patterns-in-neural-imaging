@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Submit SBIND rerun after aligning patch self-attention with the paper/upstream scaled residual update; compare against no-attention ablation and auxiliary PCA-ridge diagnostic."
+action: done
+milestone: core_claim
+notes: "Reproduced the scaled core claim: SBIND beats the no-attention ablation and auxiliary PCA-ridge diagnostic on behavior decoding while maintaining high neural prediction; environment and scoring validate successfully."
