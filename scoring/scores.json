@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "synthetic_wfci_core": {
+      "results": {
+        "pca_ridge": {
+          "behavior_mse": 0.028587492182850838,
+          "behavior_r2": 0.9697675654745893,
+          "neural_mse": 0.07884641736745834,
+          "neural_r2": 0.9209653073396458
+        },
+        "sbind": {
+          "behavior_mse": 0.15529365837574005,
+          "behavior_r2": 0.8357706443126126,
+          "neural_mse": 0.16812625527381897,
+          "neural_r2": 0.8314722782335011
+        }
+      }
+    }
+  }
+}

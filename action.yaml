@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: none
-notes: ""
+notes: "First containerized smoke test: generate the deterministic synthetic neural-imaging dataset, run the PCA-ridge baseline, train scaled SBIND for 8 epochs through all three phases, and write scoring/scores.json."
