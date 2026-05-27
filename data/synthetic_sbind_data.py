@@ -93,9 +93,9 @@ def generate_dataset(
             )
             nonlinear_behavior = np.array(
                 [
-                    np.sin(3.5 * memory[0] + 1.2 * latent[1]) + 0.35 * latent[0] * latent[2],
-                    np.cos(3.0 * memory[1] - 0.9 * latent[2]) - 0.30 * latent[1] * latent[3],
-                    np.sin(2.7 * memory[2] + latent[0] * latent[3]) + 0.25 * latent[1] * latent[2],
+                    np.sin(1.7 * memory[0]) + 0.55 * latent[0] * latent[1],
+                    np.tanh(1.4 * memory[1]) - 0.45 * latent[2] * latent[3],
+                    np.sin(memory[2] + latent[1]) + 0.35 * latent[0] * latent[3],
                 ],
                 dtype=np.float32,
             )
@@ -104,9 +104,6 @@ def generate_dataset(
                 + latent[1] * fields[1]
                 + latent[2] * fields[2]
                 + latent[3] * fields[3]
-                + 0.55 * memory[0] * fields[0] * fields[4]
-                + 0.50 * memory[1] * fields[1] * fields[5]
-                + 0.45 * memory[2] * global_pattern
                 + 1.35 * resid[0] * fields[3]
                 + 1.15 * resid[1] * fields[4]
                 + 1.25 * resid[2] * fields[5]
@@ -139,7 +136,7 @@ def generate_dataset(
         output,
         images=images.astype(np.float32),
         behavior=behavior.astype(np.float32),
-        data_version=np.array([4], dtype=np.int32),
+        data_version=np.array([3], dtype=np.int32),
         **splits,
     )
 

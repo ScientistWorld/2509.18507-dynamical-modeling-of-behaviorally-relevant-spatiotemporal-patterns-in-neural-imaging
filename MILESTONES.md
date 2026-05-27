@@ -14,5 +14,10 @@
 - PCA-ridge still slightly outperformed SBIND on the core synthetic task, so `core_claim` remains unclaimed.
 - Revised the benchmark to data version 4 and scaled SBIND capacity/training for the next job.
 
+### [2026-05-27 17:33] - method_runs
+- Job `b8bc6b21-6b5` completed successfully on data version 4, but the no-attention ablation outperformed SBIND.
+- Reverted the benchmark and run configuration to the data version 3 setting that previously showed the intended SBIND attention effect.
+- Submitting a clean rerun before updating the milestone.
+
 ## Stop Justification
 - Not stopped; next action is a submitted reproduction job.

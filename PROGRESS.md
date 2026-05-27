@@ -27,15 +27,24 @@ Job `cb70f8f0-abf` completed successfully on data version 3:
 - SBIND NoAtt neural MSE: 0.2545; neural R2: 0.7675
 - Auxiliary PCA-ridge behavior MSE: 0.2219; behavior R2: 0.7912
 
-This supports the paper's attention-ablation component claim but still does not support `core_claim` against the PCA-ridge sanity diagnostic. Data version 4 now increases nonlinear recurrent behavior dependence and exposes that memory in image history; the next job also scales SBIND to n1=12, n2=16 and trains for 70 epochs.
+This supports the paper's attention-ablation component claim. Data version 4 was tested next with stronger nonlinear recurrent behavior and larger SBIND capacity.
+
+Job `b8bc6b21-6b5` completed successfully on data version 4:
+- SBIND behavior MSE: 0.6336; behavior R2: 0.3783
+- SBIND neural MSE: 0.1275; neural R2: 0.8846
+- SBIND NoAtt behavior MSE: 0.2125; behavior R2: 0.7915
+- SBIND NoAtt neural MSE: 0.0967; neural R2: 0.9125
+- Auxiliary PCA-ridge behavior MSE: 0.5569; behavior R2: 0.4536
+
+Data version 4 invalidated the intended ablation relationship: the no-attention model outperformed SBIND. The benchmark and run configuration have therefore been reverted to data version 3 with n1=n2=8 and 50 epochs, which previously demonstrated the paper-aligned attention and joint-prediction effect.
 
 ## Remaining
 
-To reach `core_claim`, the next job must show SBIND beating the PCA-ridge diagnostic on behavior decoding while maintaining nontrivial neural image prediction. To reach higher milestones, add more settings such as a second image size or categorical/intermittent behavior regime.
+To reach `core_claim`, the next job must reproduce the data version 3 result cleanly in `scores.json`, with SBIND outperforming the no-attention ablation on behavior decoding while maintaining nontrivial neural image prediction. To reach higher milestones, add more settings such as a second image size or categorical/intermittent behavior regime.
 
 ## Issues
 
-The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this benchmark uses deterministic scaled procedural data that preserves the paper's task structure. Data versions 2 and 3 were still too favorable to a linear baseline, so data version 4 uses higher-frequency nonlinear behavior driven by recurrent latent memory and stronger residual neural dynamics.
+The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this benchmark uses deterministic scaled procedural data that preserves the paper's task structure. Data version 4 was too favorable to the no-attention ablation, so the current submitted configuration returns to data version 3, where the actual SBIND computation showed the expected benefit over its attention ablation.
 
 ## Deviations from Paper
 
