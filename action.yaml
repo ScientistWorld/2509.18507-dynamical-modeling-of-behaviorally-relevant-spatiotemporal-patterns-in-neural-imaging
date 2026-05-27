@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Run evaluate_train.sh and evaluate_test.sh against saved final prediction artifacts; populate split scores."
+notes: "Re-run split scoring after fixing experiment-specific method membership and excluding auxiliary-only artifacts from official split scores."

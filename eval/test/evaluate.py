@@ -11,6 +11,8 @@ SLICE = "test"
 SLICE_OFFSET = 1
 EXPERIMENTS = ("synthetic_wfci_core", "synthetic_attention_ablation")
 REQUIRED_ARRAYS = ("pred_y", "true_y", "pred_z", "true_z")
+OFFICIAL_SCORES = Path("scoring/scores.json")
+AUXILIARY_SCORES = Path("scoring/auxiliary_scores.json")
 LEGACY_METHOD_ALIASES = {
     "baseline_pca_ridge": "pca_ridge",
     "sbind_synthetic": "sbind",
@@ -129,6 +131,28 @@ def methods_from_train_scores(path: Path) -> dict[str, list[str]]:
     return methods_by_experiment
 
 
+def methods_by_experiment_from_scores(path: Path) -> dict[str, list[str]]:
+    if not path.exists():
+        return {}
+    with path.open() as f:
+        scores = json.load(f)
+    experiments = scores.get("experiments", {})
+    methods_by_experiment: dict[str, list[str]] = {}
+    for experiment, payload in experiments.items():
+        results = payload.get("results", {})
+        methods_by_experiment[experiment] = sorted(results)
+    return methods_by_experiment
+
+
+def methods_from_scores(path: Path) -> set[str]:
+    methods_by_experiment = methods_by_experiment_from_scores(path)
+    return {
+        method_name
+        for method_names in methods_by_experiment.values()
+        for method_name in method_names
+    }
+
+
 def build_scores(
     predictions: dict[str, Path],
     methods_by_experiment: dict[str, list[str]],
@@ -136,9 +160,20 @@ def build_scores(
     if not predictions:
         raise FileNotFoundError("No prediction artifacts found under checkpoints/*/predictions.npz")
     if not methods_by_experiment:
-        all_methods = sorted(predictions)
+        official_methods_by_experiment = methods_by_experiment_from_scores(OFFICIAL_SCORES)
+        auxiliary_methods = methods_from_scores(AUXILIARY_SCORES)
+        official_methods = {
+            method_name
+            for method_names in official_methods_by_experiment.values()
+            for method_name in method_names
+        }
+        future_methods = sorted(set(predictions) - official_methods - auxiliary_methods)
         methods_by_experiment = {
-            experiment: all_methods
+            experiment: sorted(
+                set(official_methods_by_experiment.get(experiment, sorted(predictions))).union(
+                    future_methods
+                )
+            )
             for experiment in EXPERIMENTS
         }
     scored_cache: dict[str, dict[str, float]] = {}

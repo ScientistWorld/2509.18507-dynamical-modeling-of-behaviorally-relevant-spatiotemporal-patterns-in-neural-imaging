@@ -11,6 +11,8 @@ SLICE = "train"
 SLICE_OFFSET = 0
 EXPERIMENTS = ("synthetic_wfci_core", "synthetic_attention_ablation")
 REQUIRED_ARRAYS = ("pred_y", "true_y", "pred_z", "true_z")
+OFFICIAL_SCORES = Path("scoring/scores.json")
+AUXILIARY_SCORES = Path("scoring/auxiliary_scores.json")
 LEGACY_METHOD_ALIASES = {
     "baseline_pca_ridge": "pca_ridge",
     "sbind_synthetic": "sbind",
@@ -82,6 +84,28 @@ def add_optional_prediction(
     predictions[method_name] = path
 
 
+def methods_by_experiment_from_scores(path: Path) -> dict[str, list[str]]:
+    if not path.exists():
+        return {}
+    with path.open() as f:
+        scores = json.load(f)
+    experiments = scores.get("experiments", {})
+    methods_by_experiment: dict[str, list[str]] = {}
+    for experiment, payload in experiments.items():
+        results = payload.get("results", {})
+        methods_by_experiment[experiment] = sorted(results)
+    return methods_by_experiment
+
+
+def methods_from_scores(path: Path) -> set[str]:
+    methods_by_experiment = methods_by_experiment_from_scores(path)
+    return {
+        method_name
+        for method_names in methods_by_experiment.values()
+        for method_name in method_names
+    }
+
+
 def validate_arrays(data: np.lib.npyio.NpzFile, path: Path) -> int:
     missing = [name for name in REQUIRED_ARRAYS if name not in data.files]
     if missing:
@@ -119,15 +143,33 @@ def score_file(path: Path) -> dict[str, float]:
 def build_scores(predictions: dict[str, Path]) -> dict[str, object]:
     if not predictions:
         raise FileNotFoundError("No prediction artifacts found under checkpoints/*/predictions.npz")
-    method_scores = {
-        method_name: score_file(path)
-        for method_name, path in sorted(predictions.items())
+    official_methods_by_experiment = methods_by_experiment_from_scores(OFFICIAL_SCORES)
+    auxiliary_methods = methods_from_scores(AUXILIARY_SCORES)
+    official_methods = {
+        method_name
+        for method_names in official_methods_by_experiment.values()
+        for method_name in method_names
     }
+    future_methods = sorted(set(predictions) - official_methods - auxiliary_methods)
+    scored_cache: dict[str, dict[str, float]] = {}
+    experiments: dict[str, object] = {}
+    for experiment in EXPERIMENTS:
+        method_names = official_methods_by_experiment.get(experiment, sorted(predictions))
+        method_names = sorted(set(method_names).union(future_methods))
+        missing = [name for name in method_names if name not in predictions]
+        if missing:
+            raise FileNotFoundError(
+                f"Train scoring could not find prediction artifacts for {experiment}: "
+                f"{', '.join(missing)}"
+            )
+        results = {}
+        for method_name in method_names:
+            if method_name not in scored_cache:
+                scored_cache[method_name] = score_file(predictions[method_name])
+            results[method_name] = scored_cache[method_name]
+        experiments[experiment] = {"results": results}
     return {
-        "experiments": {
-            experiment: {"results": method_scores}
-            for experiment in EXPERIMENTS
-        }
+        "experiments": experiments
     }
 
 
