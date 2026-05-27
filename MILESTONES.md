@@ -37,5 +37,10 @@
 - Aligned top-level `scores.json` with the full metric set defined in `reference.json`.
 - Confirmed both `python validate.py` and `python validate.py --compare` pass.
 
+### [2026-05-27 18:44] - core_claim
+- Prepared a `core_claim_plus` expansion run on a deterministic 40x40 raw-image setting with a different random seed.
+- The submitted job trains the same runnable SBIND recurrence used in the accepted core run, plus the matched no-attention ablation and PCA-ridge diagnostic, writing separate plus artifacts under `checkpoints/plus_*` and `scoring/scores_plus.json`.
+- The current achieved milestone remains `core_claim` until those additional-setting results complete.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

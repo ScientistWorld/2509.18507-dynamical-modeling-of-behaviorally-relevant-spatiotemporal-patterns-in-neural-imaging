@@ -51,7 +51,7 @@ This reaches `method_runs` and supports the paper's attention component effect: 
 
 ## Remaining
 
-The core claim is reproduced on the scaled benchmark. Higher milestones would require more settings such as a second image size, categorical/intermittent behavior regime, fUSI-style trials, or a closer DPAD/LocaNMF baseline.
+The core claim is reproduced on the scaled benchmark. The next submitted job targets `core_claim_plus` by rerunning the same paper-method pipeline on a second deterministic setting with a different seed and 40x40 raw images. Higher milestones after that would require broader changes such as a categorical/intermittent behavior regime, fUSI-style trials, or a closer DPAD/LocaNMF baseline.
 
 ## Issues
 
@@ -62,6 +62,12 @@ The exact public raw WFCI/fUSI datasets are large and require substantial prepro
 The paper uses 128x128 WFCI/fUSI images and public raw neuroscience datasets. This reproduction uses 32x32 procedural neural-image sequences to keep the runs within budget while preserving the procedure: raw image input, continuous behavior, behavior-relevant dynamics, residual neural dynamics, and one-step prediction.
 
 The paper trains for up to 80 epochs with n1=8 and n2 in {8,24}. The first smoke job used fewer epochs and n1=n2=4 to verify the actual two-phase algorithm. The next submitted run uses n1=n2=8, 80 epochs, batch size 7, StepLR, and an attention block with 8 heads, 256-dimensional projected patch tokens, and patch size 2 on the scaled 8x8 latent grid to preserve the paper's 16-patch attention structure.
+
+The runnable scaled recurrence uses the paper's alternative recurrent update family in Appendix A.1.5 / Eq. A.12, where the encoded neural image is included in the recurrence input. The paper reports this formulation in Table A.6 and uses it as the better WFCI setting, so this is treated as a paper-described SBIND variant rather than a surrogate.
+
+## Submitted Plus Run
+
+The next job generates `data/downloads/synthetic_sbind_seed17_40.npz`, trains SBIND and the matched no-attention ablation for 60 epochs, runs the PCA-ridge diagnostic, and writes separate outputs under `checkpoints/plus_*`, `scoring/scores_plus.json`, and `scoring/auxiliary_scores_plus.json`. The accepted core artifacts and top-level `scoring/scores.json` are intentionally left untouched until the additional-setting results are reviewed.
 
 ## Job 4df4516d-b36
 

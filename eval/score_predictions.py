@@ -62,6 +62,8 @@ def main() -> None:
     parser.add_argument("--baseline", type=Path, default=Path("checkpoints/baseline_pca_ridge/predictions.npz"))
     parser.add_argument("--output", type=Path, default=Path("scoring/scores.json"))
     parser.add_argument("--aux-output", type=Path, default=Path("scoring/auxiliary_scores.json"))
+    parser.add_argument("--core-experiment", default="synthetic_wfci_core")
+    parser.add_argument("--ablation-experiment", default="synthetic_attention_ablation")
     args = parser.parse_args()
     official_results = {}
     auxiliary_results = {}
@@ -70,9 +72,9 @@ def main() -> None:
         auxiliary_results["pca_ridge"] = baseline_scores
     if args.sbind.exists():
         official_results["sbind"] = score_file(args.sbind)
-    scores = {"experiments": {"synthetic_wfci_core": {"results": official_results}}}
+    scores = {"experiments": {args.core_experiment: {"results": official_results}}}
     if args.sbind_noatt.exists():
-        scores["experiments"]["synthetic_attention_ablation"] = {
+        scores["experiments"][args.ablation_experiment] = {
             "results": {
                 "sbind": official_results.get("sbind", {}),
                 "sbind_noatt": score_file(args.sbind_noatt),
@@ -82,7 +84,7 @@ def main() -> None:
     with args.output.open("w") as f:
         json.dump(scores, f, indent=2, sort_keys=True)
     if auxiliary_results:
-        aux_scores = {"experiments": {"synthetic_wfci_core": {"results": auxiliary_results}}}
+        aux_scores = {"experiments": {args.core_experiment: {"results": auxiliary_results}}}
         with args.aux_output.open("w") as f:
             json.dump(aux_scores, f, indent=2, sort_keys=True)
     print(json.dumps(scores, indent=2, sort_keys=True))
