@@ -3,10 +3,10 @@
     "synthetic_wfci_core": {
       "results": {
         "sbind": {
-          "behavior_mse": 0.15529365837574005,
-          "behavior_r2": 0.8357706443126126,
-          "neural_mse": 0.16812625527381897,
-          "neural_r2": 0.8314722782335011
+          "behavior_mse": 0.34467417001724243,
+          "behavior_r2": 0.6713699287113584,
+          "neural_mse": 0.11071868985891342,
+          "neural_r2": 0.8849979541071548
         }
       }
     }

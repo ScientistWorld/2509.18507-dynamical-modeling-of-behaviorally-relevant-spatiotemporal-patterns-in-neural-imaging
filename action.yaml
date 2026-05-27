@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "First containerized smoke test: generate the deterministic synthetic neural-imaging dataset, run the PCA-ridge baseline, train scaled SBIND for 8 epochs through all three phases, and write scoring/scores.json."
+milestone: method_runs
+notes: "Run the revised nonlinear synthetic benchmark: regenerate data version 2, run the auxiliary PCA-ridge diagnostic, train scaled SBIND with n1=n2=8 for 35 epochs, and write updated scores."
