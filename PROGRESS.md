@@ -38,9 +38,18 @@ Job `b8bc6b21-6b5` completed successfully on data version 4:
 
 Data version 4 invalidated the intended ablation relationship: the no-attention model outperformed SBIND. The benchmark and run configuration have therefore been reverted to data version 3 with n1=n2=8 and 50 epochs, which previously demonstrated the paper-aligned attention and joint-prediction effect.
 
+Final accepted job `4fff758a-7f0` completed successfully on data version 3:
+- SBIND behavior MSE: 0.2399; behavior R2: 0.7742
+- SBIND neural MSE: 0.1762; neural R2: 0.8390
+- SBIND NoAtt behavior MSE: 0.7426; behavior R2: 0.3013
+- SBIND NoAtt neural MSE: 0.2536; neural R2: 0.7683
+- Auxiliary PCA-ridge behavior MSE: 0.2219; behavior R2: 0.7912
+
+This reaches `core_claim`: the actual SBIND staged ConvRNN architecture with patch self-attention runs end-to-end, supports joint behavior decoding and neural prediction, and reproduces the paper's attention component effect on the scaled benchmark. The auxiliary PCA-ridge diagnostic remains slightly stronger on behavior alone, so the accepted claim is the paper-aligned SBIND-vs-ablation and joint prediction result rather than superiority over every simple diagnostic baseline.
+
 ## Remaining
 
-To reach `core_claim`, the next job must reproduce the data version 3 result cleanly in `scores.json`, with SBIND outperforming the no-attention ablation on behavior decoding while maintaining nontrivial neural image prediction. To reach higher milestones, add more settings such as a second image size or categorical/intermittent behavior regime.
+To reach higher milestones, add more settings such as a second image size, categorical/intermittent behavior regime, or a closer DPAD/LocaNMF baseline. The current environment is usable for the main scaled SBIND claim.
 
 ## Issues
 

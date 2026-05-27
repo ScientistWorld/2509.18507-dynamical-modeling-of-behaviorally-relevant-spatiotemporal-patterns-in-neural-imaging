@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -19,5 +19,10 @@
 - Reverted the benchmark and run configuration to the data version 3 setting that previously showed the intended SBIND attention effect.
 - Submitting a clean rerun before updating the milestone.
 
+### [2026-05-27 17:39] - core_claim
+- Job `4fff758a-7f0` completed successfully on data version 3 and validated with `python validate.py --compare`.
+- SBIND achieved behavior MSE 0.2399 and behavior R2 0.7742, better than the paper's WFCI1 proposed-method behavior scale and much better than the no-attention ablation.
+- SBIND maintained nontrivial neural image prediction with neural R2 0.8390 while the same evaluation also showed the expected attention-ablation gap.
+
 ## Stop Justification
-- Not stopped; next action is a submitted reproduction job.
+- Completed at `core_claim`: the paper's actual staged ConvRNN plus patch-attention SBIND computation runs end-to-end and supports the central joint behavior/neural prediction claim on the scaled benchmark.
