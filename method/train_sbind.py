@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -18,29 +19,43 @@ def _make_loader(images: np.ndarray, behavior: np.ndarray, indices: np.ndarray, 
     return DataLoader(TensorDataset(y, z), batch_size=batch_size, shuffle=shuffle, drop_last=False)
 
 
+def _phase_loss(model, y: torch.Tensor, z: torch.Tensor, phase: str) -> torch.Tensor:
+    target_y = y[:, 1:]
+    target_z = z[:, 1:]
+    out = model.rollout(y, stage="stage1" if phase != "stage2" else "full")
+    if phase == "behavior":
+        return F.mse_loss(out["z"], target_z)
+    if phase == "c1":
+        return neural_loss(out["y1"], target_y)
+    if phase == "stage2":
+        residual = target_y - out["y1"].detach()
+        return neural_loss(out["y2"], residual)
+    raise ValueError(phase)
+
+
 def _epoch(model, loader, optimizer, device, phase: str) -> float:
     model.train()
     losses = []
     for y, z in loader:
         y = y.to(device)
         z = z.to(device)
-        target_y = y[:, 1:]
-        target_z = z[:, 1:]
-        out = model.rollout(y, stage="stage1" if phase != "stage2" else "full")
-        if phase == "behavior":
-            loss = F.mse_loss(out["z"], target_z)
-        elif phase == "c1":
-            loss = neural_loss(out["y1"], target_y)
-        elif phase == "stage2":
-            residual = target_y - out["y1"].detach()
-            loss = neural_loss(out["y2"], residual)
-        else:
-            raise ValueError(phase)
+        loss = _phase_loss(model, y, z, phase)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
         losses.append(float(loss.detach().cpu()))
+    return float(np.mean(losses))
+
+
+@torch.no_grad()
+def _validation_loss(model, loader, device, phase: str) -> float:
+    model.eval()
+    losses = []
+    for y, z in loader:
+        y = y.to(device)
+        z = z.to(device)
+        losses.append(float(_phase_loss(model, y, z, phase).detach().cpu()))
     return float(np.mean(losses))
 
 
@@ -84,6 +99,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--n1", type=int, default=8)
     parser.add_argument("--n2", type=int, default=8)
+    parser.add_argument("--patch-size", type=int, default=2)
     parser.add_argument("--no-attention", action="store_true")
     parser.add_argument("--seed", type=int, default=13)
     args = parser.parse_args()
@@ -93,7 +109,13 @@ def main() -> None:
     data = np.load(args.data)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = ScaledSBIND(
-        SBINDConfig(n1=args.n1, n2=args.n2, use_attention=not args.no_attention, behavior_dims=data["behavior"].shape[-1])
+        SBINDConfig(
+            n1=args.n1,
+            n2=args.n2,
+            patch_size=args.patch_size,
+            use_attention=not args.no_attention,
+            behavior_dims=data["behavior"].shape[-1],
+        )
     ).to(device)
     train_loader = _make_loader(data["images"], data["behavior"], data["train_idx"], args.batch_size, True)
     val_loader = _make_loader(data["images"], data["behavior"], data["val_idx"], args.batch_size, False)
@@ -103,9 +125,26 @@ def main() -> None:
     for phase in ["behavior", "c1", "stage2"]:
         set_trainable(model, phase)
         optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-3, weight_decay=1e-6)
+        scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=max(args.epochs // 3, 1), gamma=0.5)
+        best_val = float("inf")
+        best_state = copy.deepcopy(model.state_dict())
         for epoch in range(args.epochs):
             loss = _epoch(model, train_loader, optimizer, device, phase)
-            history.append({"phase": phase, "epoch": epoch + 1, "loss": loss})
+            val_loss = _validation_loss(model, val_loader, device, phase)
+            if val_loss < best_val:
+                best_val = val_loss
+                best_state = copy.deepcopy(model.state_dict())
+            history.append(
+                {
+                    "phase": phase,
+                    "epoch": epoch + 1,
+                    "loss": loss,
+                    "val_loss": val_loss,
+                    "lr": float(optimizer.param_groups[0]["lr"]),
+                }
+            )
+            scheduler.step()
+        model.load_state_dict(best_state)
 
     args.outdir.mkdir(parents=True, exist_ok=True)
     torch.save({"model": model.state_dict(), "config": model.config.__dict__, "history": history}, args.outdir / "model.pt")

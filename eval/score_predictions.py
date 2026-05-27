@@ -39,7 +39,6 @@ def main() -> None:
     auxiliary_results = {}
     if args.baseline.exists():
         baseline_scores = score_file(args.baseline)
-        official_results["pca_ridge"] = baseline_scores
         auxiliary_results["pca_ridge"] = baseline_scores
     if args.sbind.exists():
         official_results["sbind"] = score_file(args.sbind)

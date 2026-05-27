@@ -43,7 +43,7 @@ class PatchSelfAttention(nn.Module):
 
 
 class Encoder(nn.Module):
-    def __init__(self, in_channels: int, out_channels: int, hidden: int = 24):
+    def __init__(self, in_channels: int, out_channels: int, hidden: int = 32):
         super().__init__()
         self.net = nn.Sequential(
             nn.Conv2d(in_channels, hidden, 5, stride=2, padding=2),
@@ -62,7 +62,7 @@ class Encoder(nn.Module):
 
 
 class ImageDecoder(nn.Module):
-    def __init__(self, in_channels: int, out_channels: int = 1, hidden: int = 24):
+    def __init__(self, in_channels: int, out_channels: int = 1, hidden: int = 32):
         super().__init__()
         self.net = nn.Sequential(
             nn.ConvTranspose2d(in_channels, hidden, 4, stride=2, padding=1),
@@ -79,13 +79,17 @@ class ImageDecoder(nn.Module):
 
 
 class BehaviorDecoder(nn.Module):
-    def __init__(self, in_channels: int, behavior_dims: int, hidden: int = 32):
+    def __init__(self, in_channels: int, behavior_dims: int, hidden: int = 64, dropout: float = 0.4):
         super().__init__()
         self.conv = nn.Sequential(
             nn.Conv2d(in_channels, hidden, 5, stride=2, padding=2),
             nn.BatchNorm2d(hidden),
             nn.LeakyReLU(0.2),
-            nn.Dropout2d(0.25),
+            nn.Dropout2d(dropout),
+            nn.Conv2d(hidden, hidden, 5, stride=2, padding=2),
+            nn.BatchNorm2d(hidden),
+            nn.LeakyReLU(0.2),
+            nn.Dropout2d(dropout),
             nn.Conv2d(hidden, hidden, 5, stride=2, padding=2),
             nn.BatchNorm2d(hidden),
             nn.LeakyReLU(0.2),
@@ -112,7 +116,7 @@ class Recurrence(nn.Module):
 class SBINDConfig:
     n1: int = 8
     n2: int = 8
-    patch_size: int = 4
+    patch_size: int = 2
     use_attention: bool = True
     behavior_dims: int = 3
 
