@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Continuation audit confirmed current artifacts remain method_runs; submit the validation-selected scaled SBIND rerun with 16-patch attention, StepLR, batch size 7, no-attention ablation, and auxiliary PCA-ridge diagnostic scoring."
+notes: "Submit SBIND rerun after aligning patch self-attention with the paper/upstream scaled residual update; compare against no-attention ablation and auxiliary PCA-ridge diagnostic."

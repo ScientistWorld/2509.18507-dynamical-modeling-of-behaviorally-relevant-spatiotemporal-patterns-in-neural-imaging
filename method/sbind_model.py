@@ -10,7 +10,14 @@ import torch.nn.functional as F
 
 
 class PatchSelfAttention(nn.Module):
-    def __init__(self, channels: int, patch_size: int = 4, heads: int = 8, embed_dim: int = 256):
+    def __init__(
+        self,
+        channels: int,
+        patch_size: int = 4,
+        heads: int = 8,
+        embed_dim: int = 256,
+        scaling_factor: float = 0.15,
+    ):
         super().__init__()
         self.patch_size = patch_size
         patch_dim = channels * patch_size * patch_size
@@ -19,8 +26,8 @@ class PatchSelfAttention(nn.Module):
         self.norm1 = nn.LayerNorm(embed_dim)
         self.attn = nn.MultiheadAttention(embed_dim=embed_dim, num_heads=heads, batch_first=True)
         self.norm2 = nn.LayerNorm(embed_dim)
-        self.mlp = nn.Sequential(nn.Linear(embed_dim, 4 * embed_dim), nn.GELU(), nn.Linear(4 * embed_dim, embed_dim))
         self.token_out = nn.Linear(embed_dim, patch_dim)
+        self.scaling_factor = nn.Parameter(torch.tensor(float(scaling_factor)))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, _, h, w = x.shape
@@ -32,13 +39,13 @@ class PatchSelfAttention(nn.Module):
         tokens = xr.unfold(2, p, p).unfold(3, p, p)
         gh, gw = tokens.shape[2], tokens.shape[3]
         tokens = tokens.permute(0, 2, 3, 1, 4, 5).reshape(b, gh * gw, c * p * p)
+        residual = xr
         tokens = self.token_in(tokens)
         tokens = tokens + self.pos[:, : tokens.shape[1], :]
         attended, _ = self.attn(self.norm1(tokens), self.norm1(tokens), self.norm1(tokens), need_weights=False)
-        tokens = tokens + attended
-        tokens = tokens + self.mlp(self.norm2(tokens))
-        tokens = self.token_out(tokens)
+        tokens = self.token_out(self.norm2(attended))
         patches = tokens.reshape(b, gh, gw, c, p, p).permute(0, 3, 1, 4, 2, 5).reshape(b, c, hp, wp)
+        patches = residual + self.scaling_factor * patches
         return patches[:, :, :h, :w]
 
 
@@ -109,7 +116,7 @@ class Recurrence(nn.Module):
 
     def forward(self, state: torch.Tensor, encoded: torch.Tensor) -> torch.Tensor:
         local_state = self.local(torch.cat([state, encoded], dim=1))
-        return local_state + self.attn(local_state)
+        return self.attn(local_state)
 
 
 @dataclass

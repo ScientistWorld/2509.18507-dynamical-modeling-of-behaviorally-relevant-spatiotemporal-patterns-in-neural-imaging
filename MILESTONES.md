@@ -16,5 +16,10 @@
 - Fixed the scoring contract by keeping PCA-ridge as an auxiliary diagnostic rather than an official method absent from `reference.json`.
 - Prepared a validation-selected rerun with scaled 16-patch attention, paper-matched batch size, wider convolutional blocks, and StepLR.
 
+### [2026-05-27 18:08] - method_runs
+- Job `07ae594e-bb9` completed successfully and improved the attention ablation behavior result: SBIND behavior R2 0.7904 vs. no-attention 0.7744.
+- Neural prediction was essentially tied with the no-attention ablation, but SBIND remained below the auxiliary PCA-ridge diagnostic, so the milestone stays at `method_runs`.
+- Updated the patch self-attention block to match the paper/upstream scaled residual attention form before the next run.
+
 ## Stop Justification
 - Not stopped; next action submits an improved reproduction job.
