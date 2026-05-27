@@ -30,4 +30,4 @@
 - `python validate.py --compare` passes, and `scores.json` contains the reproduced proposed-method metrics for the target experiment.
 
 ## Stop Justification
-- Core claim reached on the scaled benchmark. Higher milestones would require broader WFCI/fUSI settings or additional ablations.
+- Completed at milestone `core_claim`.
