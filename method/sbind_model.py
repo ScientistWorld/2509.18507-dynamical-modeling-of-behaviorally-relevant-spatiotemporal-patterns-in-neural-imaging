@@ -10,35 +10,36 @@ import torch.nn.functional as F
 
 
 class PatchSelfAttention(nn.Module):
-    def __init__(self, channels: int, patch_size: int = 4, heads: int = 4, embed_dim: int = 64, reduced_channels: int = 2):
+    def __init__(self, channels: int, patch_size: int = 4, heads: int = 8, embed_dim: int = 256):
         super().__init__()
         self.patch_size = patch_size
-        self.reduced_channels = reduced_channels
-        self.reduce = nn.Conv2d(channels, reduced_channels, kernel_size=1)
-        patch_dim = reduced_channels * patch_size * patch_size
-        self.pos = nn.Parameter(torch.zeros(1, 256, patch_dim))
-        self.norm1 = nn.LayerNorm(patch_dim)
-        self.attn = nn.MultiheadAttention(embed_dim=patch_dim, num_heads=min(heads, patch_dim), batch_first=True)
-        self.norm2 = nn.LayerNorm(patch_dim)
-        self.mlp = nn.Sequential(nn.Linear(patch_dim, embed_dim), nn.GELU(), nn.Linear(embed_dim, patch_dim))
-        self.restore = nn.Conv2d(reduced_channels, channels, kernel_size=1)
+        patch_dim = channels * patch_size * patch_size
+        self.token_in = nn.Linear(patch_dim, embed_dim)
+        self.pos = nn.Parameter(torch.zeros(1, 256, embed_dim))
+        self.norm1 = nn.LayerNorm(embed_dim)
+        self.attn = nn.MultiheadAttention(embed_dim=embed_dim, num_heads=heads, batch_first=True)
+        self.norm2 = nn.LayerNorm(embed_dim)
+        self.mlp = nn.Sequential(nn.Linear(embed_dim, 4 * embed_dim), nn.GELU(), nn.Linear(4 * embed_dim, embed_dim))
+        self.token_out = nn.Linear(embed_dim, patch_dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, _, h, w = x.shape
         p = self.patch_size
         pad_h = (p - h % p) % p
         pad_w = (p - w % p) % p
-        xr = self.reduce(F.pad(x, (0, pad_w, 0, pad_h)))
+        xr = F.pad(x, (0, pad_w, 0, pad_h))
         _, c, hp, wp = xr.shape
         tokens = xr.unfold(2, p, p).unfold(3, p, p)
         gh, gw = tokens.shape[2], tokens.shape[3]
         tokens = tokens.permute(0, 2, 3, 1, 4, 5).reshape(b, gh * gw, c * p * p)
+        tokens = self.token_in(tokens)
         tokens = tokens + self.pos[:, : tokens.shape[1], :]
         attended, _ = self.attn(self.norm1(tokens), self.norm1(tokens), self.norm1(tokens), need_weights=False)
         tokens = tokens + attended
         tokens = tokens + self.mlp(self.norm2(tokens))
+        tokens = self.token_out(tokens)
         patches = tokens.reshape(b, gh, gw, c, p, p).permute(0, 3, 1, 4, 2, 5).reshape(b, c, hp, wp)
-        return self.restore(patches[:, :, :h, :w])
+        return patches[:, :, :h, :w]
 
 
 class Encoder(nn.Module):

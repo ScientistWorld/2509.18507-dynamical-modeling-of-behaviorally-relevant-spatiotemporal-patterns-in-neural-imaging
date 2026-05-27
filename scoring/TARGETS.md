@@ -11,7 +11,7 @@ Tests whether the same model also preserves one-step neural image prediction qua
 - **How to run**: `bash scripts/evaluate.sh`
 
 ## Baseline Sanity Check: synthetic_wfci_core
-`scoring/auxiliary_scores.json` includes `pca_ridge` when `scripts/baseline.sh` has been run. A valid core-claim run should be checked against this linear image-history diagnostic on behavior decoding while retaining nontrivial neural prediction.
+`scoring/scores.json` includes `pca_ridge` when `scripts/baseline.sh` or `scripts/reproduce.sh` has been run. A valid core-claim run should be checked against this linear image-history diagnostic on behavior decoding while retaining nontrivial neural prediction.
 
 ## Attention Ablation: synthetic_attention_ablation
 Tests whether global patch attention improves the staged raw-image dynamical model relative to the same model with only local convolutional recurrence.

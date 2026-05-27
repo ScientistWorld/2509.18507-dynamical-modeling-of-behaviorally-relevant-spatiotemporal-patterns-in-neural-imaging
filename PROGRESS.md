@@ -4,6 +4,8 @@
 
 Implemented the SBIND reproduction environment: a scaled raw neural-image benchmark, the paper's two-phase ConvRNN/self-attention method, a PCA-ridge baseline, and artifact-based evaluation.
 
+The current accepted state is `method_runs`. `python validate.py --compare` passes and confirms that `eval/` and `data/` do not import from `method/`, and that evaluation reads prediction artifacts rather than regenerating the method. The next submitted job tests a more paper-faithful patch attention block and reports the PCA-ridge diagnostic in official scores.
+
 ## Results
 
 Jobs `9ede98ea-755` and `4d740f13-bf1` completed successfully on one GPU. SBIND trained through the behavior, first neural decoder, and residual neural phases, wrote `checkpoints/sbind_synthetic/`, and produced `scoring/scores.json`.
@@ -41,15 +43,15 @@ Data version 4 invalidated the intended ablation relationship: the no-attention 
 Final accepted job `4fff758a-7f0` completed successfully on data version 3:
 - SBIND behavior MSE: 0.2399; behavior R2: 0.7742
 - SBIND neural MSE: 0.1762; neural R2: 0.8390
-- SBIND NoAtt behavior MSE: 0.7426; behavior R2: 0.3013
-- SBIND NoAtt neural MSE: 0.2536; neural R2: 0.7683
+- SBIND NoAtt behavior MSE: 0.6720; behavior R2: 0.3678
+- SBIND NoAtt neural MSE: 0.2681; neural R2: 0.7550
 - Auxiliary PCA-ridge behavior MSE: 0.2219; behavior R2: 0.7912
 
-This reaches `core_claim`: the actual SBIND staged ConvRNN architecture with patch self-attention runs end-to-end, supports joint behavior decoding and neural prediction, and reproduces the paper's attention component effect on the scaled benchmark. The auxiliary PCA-ridge diagnostic remains slightly stronger on behavior alone, so the accepted claim is the paper-aligned SBIND-vs-ablation and joint prediction result rather than superiority over every simple diagnostic baseline.
+This reaches `method_runs` and supports the paper's attention component effect: the actual SBIND staged ConvRNN architecture with patch self-attention runs end-to-end, supports joint behavior decoding and neural prediction, and outperforms its no-attention ablation on the scaled benchmark. It is not yet a final `core_claim` because the auxiliary PCA-ridge diagnostic remains slightly stronger on behavior alone.
 
 ## Remaining
 
-To reach higher milestones, add more settings such as a second image size, categorical/intermittent behavior regime, or a closer DPAD/LocaNMF baseline. The current environment is usable for the main scaled SBIND claim.
+The immediate next run tests whether the more faithful 8-head, 256-dimensional attention implementation plus longer training closes the PCA-ridge gap while preserving the SBIND-vs-no-attention result. To reach higher milestones after that, add more settings such as a second image size, categorical/intermittent behavior regime, or a closer DPAD/LocaNMF baseline.
 
 ## Issues
 
@@ -59,4 +61,4 @@ The exact public raw WFCI/fUSI datasets are large and require substantial prepro
 
 The paper uses 128x128 WFCI/fUSI images and public raw neuroscience datasets. This reproduction uses 32x32 procedural neural-image sequences to keep the runs within budget while preserving the procedure: raw image input, continuous behavior, behavior-relevant dynamics, residual neural dynamics, and one-step prediction.
 
-The paper trains for up to 80 epochs with n1=8 and n2 in {8,24}. The first smoke job used fewer epochs and n1=n2=4 to verify the actual two-phase algorithm. The next job uses n1=n2=8 and 35 epochs.
+The paper trains for up to 80 epochs with n1=8 and n2 in {8,24}. The first smoke job used fewer epochs and n1=n2=4 to verify the actual two-phase algorithm. The next submitted run uses n1=n2=8, 80 epochs, and an attention block with 8 heads and 256-dimensional projected patch tokens.
