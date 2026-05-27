@@ -2,36 +2,22 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+Implemented the SBIND reproduction environment: a scaled raw neural-image benchmark, the paper's two-phase ConvRNN/self-attention method, a PCA-ridge baseline, and artifact-based evaluation.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No completed job results yet. Local Python lacks NumPy, so execution is deferred to the container setup and test GPU job.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+Run the first containerized test job. If the method runs and scores are plausible, inspect `scoring/scores.json`, compare against the baseline, and iterate toward `core_claim`.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this first benchmark uses a deterministic scaled procedural dataset that preserves the paper's task structure.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
+The paper uses 128x128 WFCI/fUSI images and public raw neuroscience datasets. This reproduction initially uses 32x32 procedural neural-image sequences to keep the first run within budget while preserving the procedure: raw image input, continuous behavior, behavior-relevant dynamics, residual neural dynamics, and one-step prediction.
 
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+The paper trains for up to 80 epochs with n1=8 and n2 in {8,24}. The first smoke job uses fewer epochs and n1=n2=4 to verify the actual two-phase algorithm before scaling.

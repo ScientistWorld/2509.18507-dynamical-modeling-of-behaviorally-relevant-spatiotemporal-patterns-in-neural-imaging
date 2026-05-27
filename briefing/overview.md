@@ -1,14 +1,14 @@
-# Overview
-
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+- **Paper ID:** 2509.18507
+- **Title:** Dynamical Modeling of Behaviorally Relevant Spatiotemporal Patterns in Neural Imaging Data
+- **Domain:** Neural data modeling / spatiotemporal deep learning
+- **TL;DR:** SBIND learns dynamical latent image states from raw neural imaging movies and separates behavior-related dynamics from other neural dynamics.
 
 ## Short Summary
 
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
+The paper targets widefield calcium and functional ultrasound imaging, where neural recordings are image sequences with complex local and global spatial dependencies. SBIND uses two ConvRNNs with patch self-attention and a sequential learning procedure: first learning behavior-relevant dynamics, then learning residual neural dynamics. The paper reports improved behavior decoding and neural prediction over preprocessing-based and neural-behavioral baselines.
 
 ## Key Results
 
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+- On WFCI1, SBIND reports behavior MSE 0.4955 and neural MSE 0.0414.
+- On WFCI2, SBIND reports behavior F1 0.4569 and neural MSE 0.1644.
+- On fUSI, SBIND reports 2-direction behavior accuracy 0.7300 and 8-direction accuracy 0.3521.

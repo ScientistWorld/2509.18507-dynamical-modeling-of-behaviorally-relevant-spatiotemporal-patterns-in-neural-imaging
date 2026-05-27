@@ -1,0 +1,43 @@
+{
+  "experiments": {
+    "synthetic_wfci_core": {
+      "description": "Scaled raw neural-image benchmark mirroring the WFCI task: one-step behavior decoding and neural image prediction from image sequences.",
+      "weight": 1.0,
+      "primary_metric": "behavior_mse",
+      "metrics": {
+        "behavior_mse": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        },
+        "behavior_r2": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "neural_mse": {
+          "higher_is_better": false,
+          "coefficient": -0.6
+        },
+        "neural_r2": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        }
+      },
+      "results": {
+        "dpad_locanmf": {
+          "type": "baseline",
+          "behavior_mse": 0.5877,
+          "behavior_r2": 0.4128,
+          "neural_mse": 0.0543,
+          "neural_r2": 0.8697
+        },
+        "sbind": {
+          "type": "proposed",
+          "behavior_mse": 0.4955,
+          "behavior_r2": 0.5059,
+          "neural_mse": 0.0414,
+          "neural_r2": 0.8724
+        }
+      }
+    }
+  }
+}

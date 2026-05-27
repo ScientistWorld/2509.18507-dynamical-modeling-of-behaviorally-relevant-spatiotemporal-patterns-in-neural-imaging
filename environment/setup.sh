@@ -16,4 +16,8 @@
 
 set -e
 
-# uv pip install --system <packages>
+if ! command -v uv >/dev/null 2>&1; then
+    python -m pip install -U uv
+fi
+
+uv pip install --system numpy scipy scikit-learn torch tqdm

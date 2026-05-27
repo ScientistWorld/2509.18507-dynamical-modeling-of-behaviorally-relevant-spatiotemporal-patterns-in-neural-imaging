@@ -15,7 +15,9 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-05-27 17:20] - none
+- Read the paper and extracted the SBIND architecture, two-phase training, losses, datasets, and reported WFCI/fUSI metrics.
+- Implemented a scaled SBIND benchmark environment and prepared the first containerized test job.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped; first execution job is being submitted.
