@@ -32,4 +32,4 @@
 - Confirmed both `python validate.py` and `python validate.py --compare` pass.
 
 ## Stop Justification
-- Stopped at `core_claim`: the actual staged SBIND ConvRNN with patch self-attention supports the central scaled claim, while higher milestones would require additional datasets or task variants beyond the minimum reproduction.
+- Completed at milestone `core_claim`.
