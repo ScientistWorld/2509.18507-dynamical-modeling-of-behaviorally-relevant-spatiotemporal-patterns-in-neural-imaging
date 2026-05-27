@@ -21,6 +21,6 @@ cd /home/user
 bash scripts/download.sh
 rm -rf checkpoints/baseline_pca_ridge checkpoints/sbind_synthetic checkpoints/sbind_noatt
 python -m baseline.persistence
-python -m method.train_sbind --epochs 50 --batch-size 8 --outdir checkpoints/sbind_synthetic
-python -m method.train_sbind --epochs 50 --batch-size 8 --no-attention --outdir checkpoints/sbind_noatt
+python -m method.train_sbind --epochs 70 --batch-size 8 --n1 12 --n2 16 --outdir checkpoints/sbind_synthetic
+python -m method.train_sbind --epochs 70 --batch-size 8 --n1 12 --n2 16 --no-attention --outdir checkpoints/sbind_noatt
 bash scripts/evaluate.sh

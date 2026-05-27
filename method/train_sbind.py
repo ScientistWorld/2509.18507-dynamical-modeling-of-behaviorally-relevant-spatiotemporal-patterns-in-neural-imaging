@@ -82,6 +82,8 @@ def main() -> None:
     parser.add_argument("--outdir", type=Path, default=Path("checkpoints/sbind_synthetic"))
     parser.add_argument("--epochs", type=int, default=35)
     parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--n1", type=int, default=8)
+    parser.add_argument("--n2", type=int, default=8)
     parser.add_argument("--no-attention", action="store_true")
     parser.add_argument("--seed", type=int, default=13)
     args = parser.parse_args()
@@ -90,7 +92,9 @@ def main() -> None:
 
     data = np.load(args.data)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = ScaledSBIND(SBINDConfig(use_attention=not args.no_attention, behavior_dims=data["behavior"].shape[-1])).to(device)
+    model = ScaledSBIND(
+        SBINDConfig(n1=args.n1, n2=args.n2, use_attention=not args.no_attention, behavior_dims=data["behavior"].shape[-1])
+    ).to(device)
     train_loader = _make_loader(data["images"], data["behavior"], data["train_idx"], args.batch_size, True)
     val_loader = _make_loader(data["images"], data["behavior"], data["val_idx"], args.batch_size, False)
     test_loader = _make_loader(data["images"], data["behavior"], data["test_idx"], args.batch_size, False)

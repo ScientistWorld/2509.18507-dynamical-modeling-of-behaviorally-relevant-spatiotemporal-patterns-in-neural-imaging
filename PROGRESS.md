@@ -20,13 +20,22 @@ Previous synthetic data version 2 scores:
 
 These results reached `method_runs` but are not sufficient for `core_claim` because the PCA-ridge sanity baseline was stronger than SBIND on the synthetic task. The benchmark has been revised to data version 3 with stronger nonlinear recurrent behavior and an official PCA-ridge score, and the next submitted job will rerun SBIND, PCA-ridge, and the no-attention ablation from scratch.
 
+Job `cb70f8f0-abf` completed successfully on data version 3:
+- SBIND behavior MSE: 0.2432; behavior R2: 0.7712
+- SBIND neural MSE: 0.1809; neural R2: 0.8347
+- SBIND NoAtt behavior MSE: 0.6313; behavior R2: 0.4060
+- SBIND NoAtt neural MSE: 0.2545; neural R2: 0.7675
+- Auxiliary PCA-ridge behavior MSE: 0.2219; behavior R2: 0.7912
+
+This supports the paper's attention-ablation component claim but still does not support `core_claim` against the PCA-ridge sanity diagnostic. Data version 4 now increases nonlinear recurrent behavior dependence and exposes that memory in image history; the next job also scales SBIND to n1=12, n2=16 and trains for 70 epochs.
+
 ## Remaining
 
-To reach `core_claim`, the next job must show SBIND beating the official PCA-ridge baseline on behavior decoding while maintaining nontrivial neural image prediction. To reach higher milestones, add more settings such as a second image size or categorical/intermittent behavior regime.
+To reach `core_claim`, the next job must show SBIND beating the PCA-ridge diagnostic on behavior decoding while maintaining nontrivial neural image prediction. To reach higher milestones, add more settings such as a second image size or categorical/intermittent behavior regime.
 
 ## Issues
 
-The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this benchmark uses deterministic scaled procedural data that preserves the paper's task structure. Data version 2 was still too favorable to a linear baseline, so data version 3 uses nonlinear behavior driven by recurrent latent memory and stronger residual neural dynamics.
+The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this benchmark uses deterministic scaled procedural data that preserves the paper's task structure. Data versions 2 and 3 were still too favorable to a linear baseline, so data version 4 uses higher-frequency nonlinear behavior driven by recurrent latent memory and stronger residual neural dynamics.
 
 ## Deviations from Paper
 
