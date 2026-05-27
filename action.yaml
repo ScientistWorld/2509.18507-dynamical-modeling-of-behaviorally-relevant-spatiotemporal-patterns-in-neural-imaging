@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Re-run split scoring after fixing experiment-specific method membership and excluding auxiliary-only artifacts from official split scores."
+notes: "Even/odd held-out prediction split; 21 train metrics and 21 test metrics populated. Train/test gaps are modest for aggregate behavior and neural metrics, with larger worst-dimension behavior gaps; attention ablation is mixed because attention improves behavior but not all neural metrics."
