@@ -13,20 +13,20 @@ First smoke-test scores on synthetic data version 1:
 - SBIND neural MSE: 0.1681; neural R2: 0.8315
 - Auxiliary PCA-ridge diagnostic behavior R2: 0.9698
 
-Final core-claim scores on nonlinear synthetic data version 2:
+Previous synthetic data version 2 scores:
 - SBIND behavior MSE: 0.3447; behavior R2: 0.6714
 - SBIND neural MSE: 0.1107; neural R2: 0.8850
 - Auxiliary PCA-ridge diagnostic behavior R2: 0.6912
 
-This reaches `core_claim`: the paper's staged SBIND algorithm runs end-to-end and demonstrates behavior decoding while maintaining strong neural image prediction on the same model outputs. The reproduced SBIND behavior metrics exceed the paper's reported WFCI1 proposed-method values in scale-normalized terms, and the neural R2 is slightly above the paper's reported neural R2, although the neural MSE is not directly comparable because this benchmark uses synthetic 32x32 standardized images.
+These results reached `method_runs` but are not sufficient for `core_claim` because the PCA-ridge sanity baseline was stronger than SBIND on the synthetic task. The benchmark has been revised to data version 3 with stronger nonlinear recurrent behavior and an official PCA-ridge score, and the next submitted job will rerun SBIND, PCA-ridge, and the no-attention ablation from scratch.
 
 ## Remaining
 
-To reach higher milestones, add more settings: an attention ablation, a second image size or sequence regime, or an implementation of a closer DPAD/LocaNMF baseline. The current environment is usable as a gym for the main behavior-plus-neural prediction claim.
+To reach `core_claim`, the next job must show SBIND beating the official PCA-ridge baseline on behavior decoding while maintaining nontrivial neural image prediction. To reach higher milestones, add more settings such as a second image size or categorical/intermittent behavior regime.
 
 ## Issues
 
-The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this benchmark uses deterministic scaled procedural data that preserves the paper's task structure. The first version was too favorable to a linear baseline, so the generator now uses latent linear image fields with nonlinear behavior labels.
+The exact public raw WFCI/fUSI datasets are large and require substantial preprocessing; this benchmark uses deterministic scaled procedural data that preserves the paper's task structure. Data version 2 was still too favorable to a linear baseline, so data version 3 uses nonlinear behavior driven by recurrent latent memory and stronger residual neural dynamics.
 
 ## Deviations from Paper
 

@@ -21,7 +21,7 @@ cd /home/user
 
 mkdir -p data/downloads
 
-DATA_VERSION=2
+DATA_VERSION=3
 VERSION_FILE=data/downloads/synthetic_sbind.version
 
 if [ ! -e data/downloads/synthetic_sbind.npz ] || [ ! -e "$VERSION_FILE" ] || [ "$(cat "$VERSION_FILE")" != "$DATA_VERSION" ]; then

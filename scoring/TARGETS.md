@@ -9,3 +9,9 @@ Tests one-step behavior decoding from neural image history on a scaled raw neura
 Tests whether the same model also preserves one-step neural image prediction quality rather than optimizing behavior at the expense of residual neural dynamics.
 - **Metric**: `neural_mse` (lower is better) and `neural_r2` (higher is better)
 - **How to run**: `bash scripts/evaluate.sh`
+
+## Baseline Sanity Check: synthetic_wfci_core
+The official score file includes `pca_ridge` when `scripts/baseline.sh` has been run. A valid core-claim run should beat this linear image-history baseline on behavior decoding while retaining nontrivial neural prediction.
+
+## Attention Ablation: synthetic_attention_ablation
+Tests whether global patch attention improves the staged raw-image dynamical model relative to the same model with only local convolutional recurrence.

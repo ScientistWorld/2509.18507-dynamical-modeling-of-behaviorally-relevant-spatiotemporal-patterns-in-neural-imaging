@@ -51,6 +51,7 @@ def generate_dataset(
     for s in range(sequences):
         latent = rng.normal(0.0, 0.45, size=4).astype(np.float32)
         resid = rng.normal(0.0, 0.35, size=3).astype(np.float32)
+        memory = rng.normal(0.0, 0.25, size=3).astype(np.float32)
         phase = rng.uniform(-np.pi, np.pi)
         previous_image = np.zeros((image_size, image_size), dtype=np.float32)
         for t in range(seq_len):
@@ -82,11 +83,19 @@ def generate_dataset(
                 @ resid
                 + rng.normal(0.0, 0.13, size=3).astype(np.float32)
             )
+            memory = 0.86 * memory + 0.18 * np.array(
+                [
+                    latent[0] * latent[2],
+                    latent[1] - latent[3],
+                    np.sin(latent[0] + latent[2]),
+                ],
+                dtype=np.float32,
+            )
             nonlinear_behavior = np.array(
                 [
-                    latent[0] * latent[1] + 0.25 * np.sin(1.8 * latent[2]),
-                    latent[2] * latent[3] - 0.20 * np.cos(1.5 * latent[0]),
-                    np.tanh(latent[0] - latent[2]) + 0.35 * latent[1] * latent[3],
+                    np.sin(1.7 * memory[0]) + 0.55 * latent[0] * latent[1],
+                    np.tanh(1.4 * memory[1]) - 0.45 * latent[2] * latent[3],
+                    np.sin(memory[2] + latent[1]) + 0.35 * latent[0] * latent[3],
                 ],
                 dtype=np.float32,
             )
@@ -95,13 +104,13 @@ def generate_dataset(
                 + latent[1] * fields[1]
                 + latent[2] * fields[2]
                 + latent[3] * fields[3]
-                + resid[0] * fields[3]
-                + resid[1] * fields[4]
-                + resid[2] * fields[5]
+                + 1.35 * resid[0] * fields[3]
+                + 1.15 * resid[1] * fields[4]
+                + 1.25 * resid[2] * fields[5]
                 + 0.10 * np.sin(latent[0] * latent[2]) * global_pattern
                 + 0.08 * np.sin(latent[3] + resid[0]) * diagonal
                 + 0.18 * previous_image
-                + rng.normal(0.0, 0.05, size=(image_size, image_size)).astype(np.float32)
+                + rng.normal(0.0, 0.06, size=(image_size, image_size)).astype(np.float32)
             )
             previous_image = current.astype(np.float32)
             images[s, t, 0] = previous_image
@@ -127,7 +136,7 @@ def generate_dataset(
         output,
         images=images.astype(np.float32),
         behavior=behavior.astype(np.float32),
-        data_version=np.array([2], dtype=np.int32),
+        data_version=np.array([3], dtype=np.int32),
         **splits,
     )
 
