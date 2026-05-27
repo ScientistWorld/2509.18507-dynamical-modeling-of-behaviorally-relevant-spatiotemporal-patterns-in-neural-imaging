@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run data v4 reproduction after v3 still favored PCA-ridge: regenerate harder nonlinear recurrent dataset, train larger SBIND and no-attention ablation for 70 epochs, then evaluate fresh scores."
+notes: "Rerun the stable data v3 SBIND reproduction after v4 made no-attention outperform SBIND: regenerate v3 data, train full SBIND and no-attention for 50 epochs, then evaluate fresh scores."
