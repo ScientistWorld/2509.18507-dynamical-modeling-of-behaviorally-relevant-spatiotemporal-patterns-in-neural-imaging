@@ -7,19 +7,38 @@
       "metrics": {
         "behavior_mse": {
           "higher_is_better": false,
-          "coefficient": -1.0
+          "coefficient": -1.0,
+          "description": "Primary continuous behavior decoding error on one-step-ahead predictions."
         },
         "behavior_r2": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Variance explained by one-step-ahead behavior predictions."
+        },
+        "behavior_min_dim_r2": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Worst per-dimension behavior R2, discouraging methods that improve the average by sacrificing one behavior channel."
         },
         "neural_mse": {
           "higher_is_better": false,
-          "coefficient": -0.6
+          "coefficient": -0.6,
+          "description": "One-step-ahead neural image prediction error."
         },
         "neural_r2": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Variance explained by predicted neural image frames."
+        },
+        "neural_gradient_mse": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Spatial-gradient error in predicted neural frames, catching over-smoothed image predictions."
+        },
+        "neural_delta_mse": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Frame-to-frame neural change error, catching methods that match marginal images while flattening temporal dynamics."
         }
       },
       "results": {
@@ -46,19 +65,38 @@
       "metrics": {
         "behavior_mse": {
           "higher_is_better": false,
-          "coefficient": -1.0
+          "coefficient": -1.0,
+          "description": "Primary continuous behavior decoding error on one-step-ahead predictions."
         },
         "behavior_r2": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Variance explained by one-step-ahead behavior predictions."
+        },
+        "behavior_min_dim_r2": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Worst per-dimension behavior R2, discouraging methods that improve the average by sacrificing one behavior channel."
         },
         "neural_mse": {
           "higher_is_better": false,
-          "coefficient": -0.6
+          "coefficient": -0.6,
+          "description": "One-step-ahead neural image prediction error."
         },
         "neural_r2": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Variance explained by predicted neural image frames."
+        },
+        "neural_gradient_mse": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Spatial-gradient error in predicted neural frames, catching over-smoothed image predictions."
+        },
+        "neural_delta_mse": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Frame-to-frame neural change error, catching methods that match marginal images while flattening temporal dynamics."
         }
       },
       "results": {
