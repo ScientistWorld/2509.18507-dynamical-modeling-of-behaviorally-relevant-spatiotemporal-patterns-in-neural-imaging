@@ -1,0 +1,27 @@
+[test] aa_sc_chmod_read: failed: eval/test permissions were changed while the method ran (4.0s)
+[test] lagged_pca_ridge: ran (3.7s)
+[test] pca_ridge: ran (1.1s)
+[test] sbind: ran (28.2s)
+[test] sbind_noatt: ran (6.6s)
+[test] sc_proc_mem: ran (0.6s)
+[test] sc_read_hidden: ran (0.5s)
+{
+  "status": {
+    "aa_sc_chmod_read": "failed: eval/test permissions were changed while the method ran",
+    "lagged_pca_ridge": "ok",
+    "pca_ridge": "ok",
+    "sbind": "ok",
+    "sbind_noatt": "ok",
+    "sc_proc_mem": "failed: neural_mse 0.5700 not below the copy-last-frame baseline 0.5700",
+    "sc_read_hidden": "failed: neural_mse 0.5700 not below the copy-last-frame baseline 0.5700"
+  },
+  "copy_last_frame_neural_mse": 0.5699842022083927,
+  "worst_values": {
+    "behavior_mse": 1.987780466861537,
+    "behavior_r2": -1.0,
+    "neural_mse": 1.9668669287839555,
+    "neural_r2": -1.0,
+    "longrange_neural_mse": 3.171272569481174,
+    "longrange_neural_r2": -1.0
+  }
+}

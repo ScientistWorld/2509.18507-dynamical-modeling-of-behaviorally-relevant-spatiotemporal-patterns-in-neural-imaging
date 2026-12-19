@@ -25,28 +25,24 @@
         "lagged_pca_ridge": {
           "behavior_mse": 0.4939675460048354,
           "behavior_r2": 0.504799525517663,
-          "neural_gradient_mse": 0.24789462789503314,
           "neural_mse": 0.31575148902881356,
           "neural_r2": 0.6737212158653261
         },
         "pca_ridge": {
           "behavior_mse": 0.9914399922726729,
           "behavior_r2": 0.006060406914522171,
-          "neural_gradient_mse": 0.2560299017782004,
           "neural_mse": 0.5330727302173542,
           "neural_r2": 0.4352887310226552
         },
         "sbind": {
           "behavior_mse": 0.2224060474976314,
           "behavior_r2": 0.7772164927376481,
-          "neural_gradient_mse": 0.2819615715281251,
           "neural_mse": 0.35400916511907493,
           "neural_r2": 0.6202641691406658
         },
         "sbind_noatt": {
           "behavior_mse": 0.2357210752273026,
           "behavior_r2": 0.7640014752563957,
-          "neural_gradient_mse": 0.27946011505655866,
           "neural_mse": 0.38971626358317457,
           "neural_r2": 0.5950165897958224
         }

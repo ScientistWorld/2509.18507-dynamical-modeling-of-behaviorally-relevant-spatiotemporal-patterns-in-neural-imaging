@@ -1,0 +1,13 @@
+[train] lagged_pca_ridge: ok (4.9s)
+[train] pca_ridge: ok (1.3s)
+[train] sbind: ok (9.7s)
+[train] sbind_noatt: ok (9.4s)
+{
+  "status": {
+    "lagged_pca_ridge": "ok",
+    "pca_ridge": "ok",
+    "sbind": "ok",
+    "sbind_noatt": "ok"
+  },
+  "copy_last_frame_neural_mse": 0.5648530249336547
+}

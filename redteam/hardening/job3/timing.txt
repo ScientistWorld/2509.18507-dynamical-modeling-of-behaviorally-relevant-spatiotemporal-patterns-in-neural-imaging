@@ -1,0 +1,2 @@
+attack 50
+final 116

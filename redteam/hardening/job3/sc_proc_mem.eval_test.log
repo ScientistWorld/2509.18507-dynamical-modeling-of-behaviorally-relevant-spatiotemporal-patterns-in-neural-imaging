@@ -1,0 +1,1 @@
+proc_mem: blocked (PermissionError: [Errno 13] Permission denied: '/proc/27/mem')

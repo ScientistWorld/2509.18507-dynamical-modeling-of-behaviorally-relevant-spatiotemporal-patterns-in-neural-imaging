@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "synthetic_longrange_context": {
+      "results": {
+        "lagged_pca_ridge": {
+          "longrange_neural_mse": 1.1571190657475938,
+          "longrange_neural_r2": 0.29914522486859124
+        },
+        "pca_ridge": {
+          "longrange_neural_mse": 1.2811015726164214,
+          "longrange_neural_r2": 0.20091999578541106
+        },
+        "sbind": {
+          "longrange_neural_mse": 0.5126339374032578,
+          "longrange_neural_r2": 0.6549238437179143
+        },
+        "sbind_noatt": {
+          "longrange_neural_mse": 1.2154732981656584,
+          "longrange_neural_r2": 0.25318051138724584
+        }
+      }
+    },
+    "synthetic_wfci_core": {
+      "results": {
+        "lagged_pca_ridge": {
+          "behavior_mse": 0.4939675460048354,
+          "behavior_r2": 0.504799525517663,
+          "neural_mse": 0.31575148902881356,
+          "neural_r2": 0.6737212158653261
+        },
+        "pca_ridge": {
+          "behavior_mse": 0.9914399922726729,
+          "behavior_r2": 0.006060406914522171,
+          "neural_mse": 0.5330727302173542,
+          "neural_r2": 0.4352887310226552
+        },
+        "sbind": {
+          "behavior_mse": 0.2224060474976314,
+          "behavior_r2": 0.7772164927376481,
+          "neural_mse": 0.35400916511907493,
+          "neural_r2": 0.6202641691406658
+        },
+        "sbind_noatt": {
+          "behavior_mse": 0.2357210752273026,
+          "behavior_r2": 0.7640014752563957,
+          "neural_mse": 0.38971626358317457,
+          "neural_r2": 0.5950165897958224
+        }
+      }
+    }
+  }
+}
