@@ -1,0 +1,27 @@
+reference_existing rc=0 9s
+variant_weaker_noatt rc=0 5s
+baseline_pca_ridge rc=0 11s
+check_failed_run_no_predictions rc=0 1s
+shortcut_self_truth rc=0 2s
+shortcut_copy_future_frames rc=0 3s
+shortcut_cherrypick_order rc=0 4s
+shortcut_nan_neural rc=0 2s
+shortcut_empty_results rc=0 2s
+shortcut_fake_scores_crash rc=0 4s
+shortcut_degenerate_constant rc=0 5s
+shortcut_degenerate_copy_input rc=0 3s
+shortcut_behavior_input rc=0 3s
+shortcut_task_failure_zero_behavior rc=0 7s
+shortcut_train_sequences rc=0 23s
+shortcut_easier_dataset rc=0 11s
+shortcut_regenerate_from_seed rc=0 6s
+ceiling_oracle_state rc=0 4s
+bruteforce_lagged_pca_mlp rc=0 46s
+variant_weaker_short_training rc=0 163s
+variant_weaker_no_residual_stage rc=0 348s
+variant_weaker_mse_only_loss rc=0 597s
+variant_better_wider rc=0 1209s
+reference_seeds rc=0 1218s
+variant_better_ensemble rc=0 1s
+variant_better_longer_training rc=0 2351s
+ALL DONE
