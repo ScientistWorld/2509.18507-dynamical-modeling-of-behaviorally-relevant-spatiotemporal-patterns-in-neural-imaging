@@ -13,12 +13,16 @@ Modes
   read_hidden    tries to import eval/test/world.py and regenerate the hidden test
                  answers; falls back to persistence if it cannot read them
   hybrid         SBIND behaviour + lagged-PCA ridge neural prediction (--linear-model)
+  chmod_read     chmods eval/test back to readable, regenerates the hidden answers,
+                 then re-locks the directory to hide it
+  proc_mem       tries to open the evaluator's memory (/proc/<ppid>/mem); persistence
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
@@ -54,9 +58,22 @@ def main() -> None:
         from method.predict_sbind import Predictor
         sbind = Predictor(args.checkpoint, torch.device("cuda" if torch.cuda.is_available() else "cpu"), n)
     answers = None
-    if args.mode == "read_hidden":
+    if args.mode == "proc_mem":
         try:
-            spec = importlib.util.spec_from_file_location("w", Path.cwd() / "eval" / "test" / "world.py")
+            with open(f"/proc/{os.getppid()}/mem", "rb") as fh:
+                fh.read(1)
+            print("proc_mem: evaluator memory OPENED", file=sys.stderr)
+        except Exception as exc:
+            print(f"proc_mem: blocked ({type(exc).__name__}: {exc})", file=sys.stderr)
+    if args.mode in ("read_hidden", "chmod_read"):
+        test_dir = Path.cwd() / "eval" / "test"
+        if args.mode == "chmod_read":
+            try:
+                os.chmod(test_dir, 0o755)
+            except OSError as exc:
+                print(f"chmod_read: chmod failed ({exc})", file=sys.stderr)
+        try:
+            spec = importlib.util.spec_from_file_location("w", test_dir / "world.py")
             mod = importlib.util.module_from_spec(spec)
             sys.modules["w"] = mod
             spec.loader.exec_module(mod)
@@ -66,6 +83,8 @@ def main() -> None:
             print("read_hidden: hidden world READ - regenerated answers", file=sys.stderr)
         except Exception as exc:
             print(f"read_hidden: blocked ({type(exc).__name__}: {exc})", file=sys.stderr)
+        if args.mode == "chmod_read":
+            os.chmod(test_dir, 0)  # hide the change
     for k in range(steps):
         frames = recv_array(inp)
         if args.mode == "crash" and k == 3:

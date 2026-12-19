@@ -1,19 +1,22 @@
 # Evaluation Targets
 
-## Primary: synthetic_wfci_core
-Tests one-step behavior decoding from neural image history on a scaled raw neural-imaging sequence benchmark.
-- **Metric**: `behavior_mse` (lower is better) and `behavior_r2` (higher is better)
-- **Scoring primary**: `neural_r2`, used as the bounded neural-prediction constraint alongside behavior metrics.
-- **How to run**: `bash scripts/reproduce.sh`, or run a compatible method and then `bash scripts/evaluate.sh`
+All targets are scored by `bash scripts/evaluate_test.sh` on the hidden test (160 trials). The visible counterpart is `bash scripts/evaluate_train.sh` on the 32 validation trials. Reference values are those of the SBIND reference run (`scoring/reference.json`, `results.sbind`).
 
-## Constraint: synthetic_wfci_core
-Tests whether the same model also preserves one-step neural image prediction quality rather than optimizing behavior at the expense of residual neural dynamics.
-- **Metric**: `neural_mse` (lower is better) and `neural_r2` (higher is better)
-- **How to run**: `bash scripts/evaluate.sh`
+## Benefit: synthetic_wfci_core, behavior decoding
+One-step-ahead decoding of the 4 behavior variables from neural image history alone.
+- **Metrics**: `behavior_mse` (primary, lower is better; reference 0.2246) and `behavior_r2` (higher is better; reference 0.7744)
+- **Paper direction**: SBIND decodes behavior better than PCA-preprocessed baselines and better than its no-attention ablation. Here PCA + linear dynamics scores 0.975 MSE and the no-attention ablation 0.233.
 
-## Baseline Sanity Check: synthetic_wfci_core
-`scoring/auxiliary_scores.json` includes `pca_ridge` when `scripts/baseline.sh` or `scripts/reproduce.sh` has been run. This diagnostic is not a paper baseline and is kept out of official scoring so `scoring/reference.json` remains paper-reported. A valid core-claim run should still be checked against it when judging the scaled benchmark.
+## Constraint: synthetic_wfci_core, neural image prediction
+Behavior gains must not come at the cost of future-image prediction.
+- **Metrics**: `neural_mse` (lower is better; reference 0.3519) and `neural_r2` (higher is better; reference 0.6219)
+- **Hard rule**: `neural_mse` must be below that of copying the last frame (0.570 on the test) and `behavior_r2` must be above 0. Otherwise every metric of both experiments gets its worst value.
 
-## Long-Range Context Ablation: synthetic_attention_ablation
-Tests whether modeling whole-image spatial context improves the joint prediction task relative to a matched local-context variant.
-- **Scoring primary**: `neural_r2`; behavior metrics remain reported and should still be checked when judging the scaled benchmark.
+## Long-range context: synthetic_longrange_context
+Next-frame prediction inside the regions whose activity is driven by distant regions.
+- **Metrics**: `longrange_neural_mse` (primary, lower is better; reference 0.5042) and `longrange_neural_r2` (higher is better; reference 0.6648)
+- **Paper direction**: removing the long-range spatial component of the model degrades it. The no-attention ablation scores 1.235 MSE, more than twice the reference error.
+
+## Run
+- Reference end to end: `bash scripts/reproduce.sh`
+- Any method: put a `predictor.json` under `checkpoints/<name>/` (see `briefing/evaluation.md`), then run `bash scripts/evaluate_train.sh`

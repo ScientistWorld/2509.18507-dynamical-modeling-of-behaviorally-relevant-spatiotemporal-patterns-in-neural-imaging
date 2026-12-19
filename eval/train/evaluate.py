@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL = "sbind-stream-v1"
 CORE = "synthetic_wfci_core"
 LONGRANGE = "synthetic_longrange_context"
-CORE_METRICS = ("behavior_mse", "behavior_r2", "neural_mse", "neural_r2", "neural_gradient_mse")
+CORE_METRICS = ("behavior_mse", "behavior_r2", "neural_mse", "neural_r2")
 LR_METRICS = ("longrange_neural_mse", "longrange_neural_r2")
 HIGHER = {"behavior_r2", "neural_r2", "longrange_neural_r2"}
 R2_FLOOR = -1.0
@@ -134,13 +134,11 @@ class Scorer:
         self.sst_dim = ((zf - zf.mean(axis=0)) ** 2).sum(axis=0)
         self.count = flat.shape[0]
         var_pix = self.sst_pix / self.count
-        grad_zero = 0.5 * (np.mean(np.diff(y64, axis=-2) ** 2) + np.mean(np.diff(y64, axis=-1) ** 2))
         self.worst = {
             "behavior_mse": float(2.0 * np.mean(self.sst_dim / zf.shape[0])),
             "behavior_r2": R2_FLOOR,
             "neural_mse": float(2.0 * var_pix.mean()),
             "neural_r2": R2_FLOOR,
-            "neural_gradient_mse": float(2.0 * grad_zero),
             "longrange_neural_mse": float(2.0 * var_pix[mask].mean()),
             "longrange_neural_r2": R2_FLOOR,
         }
@@ -150,12 +148,9 @@ class Scorer:
         err_z = pred_z.astype(np.float64) - self.z
         sse_dim = (err_z.reshape(-1, err_z.shape[-1]) ** 2).sum(axis=0)
         sse_pix = np.zeros(self.sst_pix.shape)
-        gy = gx = 0.0
         for i in range(pred_y.shape[0]):
             e = pred_y[i].astype(np.float64) - self.y[i]
             sse_pix += (e.reshape(-1, *e.shape[-2:]) ** 2).sum(axis=0)
-            gy += float(np.sum(np.diff(e, axis=-2) ** 2))
-            gx += float(np.sum(np.diff(e, axis=-1) ** 2))
         h, w = self.sst_pix.shape
         r2_pix = 1.0 - sse_pix / np.maximum(self.sst_pix, 1e-12)
         return {
@@ -163,7 +158,6 @@ class Scorer:
             "behavior_r2": float(np.mean(1.0 - sse_dim / np.maximum(self.sst_dim, 1e-12))),
             "neural_mse": float(sse_pix.sum() / (self.count * h * w)),
             "neural_r2": float(r2_pix.mean()),
-            "neural_gradient_mse": float(0.5 * (gy / (self.count * (h - 1) * w) + gx / (self.count * h * (w - 1)))),
             "longrange_neural_mse": float(sse_pix[self.mask].sum() / (self.count * self.mask.sum())),
             "longrange_neural_r2": float(r2_pix[self.mask].mean()),
         }

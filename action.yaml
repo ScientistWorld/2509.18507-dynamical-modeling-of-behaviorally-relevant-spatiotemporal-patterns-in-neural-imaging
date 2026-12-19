@@ -1,6 +1,5 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
-gpus: 2
+gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job 2: rebuild rebalanced hidden world; reference SBIND alone (80 ep/phase), 3 seeds, noatt x3, n2=24, nostage2, mse-only, short, PCA baselines, brute force, shortcuts; paired hidden test; final reference-only scores"
+notes: "Hardening job 3 (evaluation only, ~15 min): final evaluator (gradient metric dropped, tamper check on eval/test ctime, non-dumpable evaluator); attack with chmod_read / proc_mem / read_hidden predictors; regenerate scores_train/test/scores.json from the four reference runs; run validate.py"

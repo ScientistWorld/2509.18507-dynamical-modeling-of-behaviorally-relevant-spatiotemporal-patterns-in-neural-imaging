@@ -12,3 +12,7 @@ The paper targets widefield calcium and functional ultrasound imaging, where neu
 - On WFCI1, SBIND reports behavior MSE 0.4955 and neural MSE 0.0414.
 - On WFCI2, SBIND reports behavior F1 0.4569 and neural MSE 0.1644.
 - On fUSI, SBIND reports 2-direction behavior accuracy 0.7300 and 8-direction accuracy 0.3521.
+
+## This Workspace
+
+The gym reproduces the WFCI-style continuous-behavior setting on a scaled, widefield-like synthetic cortex: 64 x 64 frames, 48-step trials, 4 continuous behavior variables, and a hidden test generated at evaluation time. It has two scored experiments, one for joint behavior/neural prediction and one for long-range spatial context. The WFCI2 (categorical behavior) and fUSI settings are not reproduced.

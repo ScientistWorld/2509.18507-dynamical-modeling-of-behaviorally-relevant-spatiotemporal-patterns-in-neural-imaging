@@ -1,120 +1,147 @@
 {
+  "_note": "results = scores of this gym's reference runs on the hidden test (scripts/evaluate_test.sh, 160 hidden trials). The paper's own numbers (WFCI1 mouse widefield imaging, 128x128 frames, Table 1 / Table A.1) are kept under _paper_results; they are on a different dataset and scale and are not comparable in absolute value.",
   "experiments": {
     "synthetic_wfci_core": {
-      "description": "Scaled raw neural-image benchmark mirroring the WFCI task: one-step behavior decoding and neural image prediction from image sequences.",
-      "notes": "The paper reports MSE values for WFCI1. R2 entries are normalized benchmark anchors used by this gym because the procedural target is standardized and the evaluator scores both MSE and R2.",
+      "description": "One-step-ahead behavior decoding and neural image prediction from raw widefield-like image sequences (scaled synthetic analogue of the paper's WFCI benchmark).",
       "weight": 0.7,
-      "primary_metric": "neural_r2",
+      "primary_metric": "behavior_mse",
       "metrics": {
         "behavior_mse": {
           "higher_is_better": false,
           "coefficient": -1.0,
-          "description": "Primary continuous behavior decoding error on one-step-ahead predictions."
+          "description": "Mean squared error of one-step-ahead behavior predictions (standardized behavior units, averaged over the 4 behavior dimensions)."
         },
         "behavior_r2": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Variance explained by one-step-ahead behavior predictions."
-        },
-        "behavior_min_dim_r2": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Worst per-dimension behavior R2, discouraging methods that improve the average by sacrificing one behavior channel."
+          "description": "Mean over behavior dimensions of the variance explained by one-step-ahead behavior predictions."
         },
         "neural_mse": {
           "higher_is_better": false,
           "coefficient": -0.6,
-          "description": "One-step-ahead neural image prediction error."
+          "description": "Mean squared error of one-step-ahead neural image predictions over all pixels (standardized image units)."
         },
         "neural_r2": {
           "higher_is_better": true,
           "coefficient": 0.3,
-          "description": "Variance explained by predicted neural image frames."
-        },
-        "neural_gradient_mse": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Spatial-gradient error in predicted neural frames, catching over-smoothed image predictions."
-        },
-        "neural_delta_mse": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Frame-to-frame neural change error, catching methods that match marginal images while flattening temporal dynamics."
+          "description": "Mean over pixels of the variance explained by one-step-ahead neural image predictions."
         }
       },
       "results": {
-        "dpad_locanmf": {
-          "type": "baseline",
-          "behavior_mse": 0.5877,
-          "behavior_r2": 0.4128,
-          "neural_mse": 0.0543,
-          "neural_r2": 0.8697
-        },
         "sbind": {
           "type": "proposed",
+          "behavior_mse": 0.224579,
+          "behavior_r2": 0.774447,
+          "neural_mse": 0.351858,
+          "neural_r2": 0.621878
+        },
+        "sbind_noatt": {
+          "type": "baseline",
+          "behavior_mse": 0.233146,
+          "behavior_r2": 0.765592,
+          "neural_mse": 0.388073,
+          "neural_r2": 0.596084
+        },
+        "pca_ridge": {
+          "type": "baseline",
+          "behavior_mse": 0.974816,
+          "behavior_r2": 0.019544,
+          "neural_mse": 0.522746,
+          "neural_r2": 0.443988
+        },
+        "lagged_pca_ridge": {
+          "type": "baseline",
+          "behavior_mse": 0.475677,
+          "behavior_r2": 0.523046,
+          "neural_mse": 0.313357,
+          "neural_r2": 0.675679
+        }
+      },
+      "_paper_results": {
+        "_source": "Paper Table 1 (WFCI1, one-step-ahead, test folds); NoAtt row from the attention ablation (Table 1 / A.1).",
+        "sbind": {
           "behavior_mse": 0.4955,
-          "behavior_r2": 0.5059,
           "neural_mse": 0.0414,
+          "behavior_r2": 0.5059,
           "neural_r2": 0.8724
+        },
+        "sbind_noatt": {
+          "behavior_mse": 0.5392,
+          "neural_mse": 0.0552,
+          "behavior_r2": 0.4612,
+          "neural_r2": 0.8652
+        },
+        "dpad_locanmf": {
+          "behavior_mse": 0.5877,
+          "neural_mse": 0.0543,
+          "behavior_r2": 0.4128,
+          "neural_r2": 0.8697
+        },
+        "dpad_pca": {
+          "behavior_mse": 0.6164,
+          "neural_mse": 0.0628,
+          "behavior_r2": 0.3839,
+          "neural_r2": 0.8902
+        },
+        "mlp_sbind_pca": {
+          "behavior_mse": 0.6067,
+          "neural_mse": 0.0589,
+          "behavior_r2": 0.3934,
+          "neural_r2": 0.8926
         }
       }
     },
-    "synthetic_attention_ablation": {
-      "description": "Long-range spatial-context ablation matching the paper's Table 1 claim that broader spatial dependencies improve behavior and neural prediction.",
-      "notes": "The paper reports MSE values for WFCI1. R2 entries are normalized benchmark anchors used by this gym because the procedural target is standardized and the evaluator scores both MSE and R2.",
+    "synthetic_longrange_context": {
+      "description": "Neural prediction in regions whose activity depends on distant regions of the same frame: tests whether the model uses long-range spatial context (the paper's attention ablation claim).",
       "weight": 0.3,
-      "primary_metric": "neural_r2",
+      "primary_metric": "longrange_neural_mse",
       "metrics": {
-        "behavior_mse": {
+        "longrange_neural_mse": {
           "higher_is_better": false,
           "coefficient": -1.0,
-          "description": "Primary continuous behavior decoding error on one-step-ahead predictions."
+          "description": "One-step-ahead neural prediction error restricted to the fixed target regions whose activity is driven by distant cortical sources."
         },
-        "behavior_r2": {
+        "longrange_neural_r2": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Variance explained by one-step-ahead behavior predictions."
-        },
-        "behavior_min_dim_r2": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Worst per-dimension behavior R2, discouraging methods that improve the average by sacrificing one behavior channel."
-        },
-        "neural_mse": {
-          "higher_is_better": false,
-          "coefficient": -0.6,
-          "description": "One-step-ahead neural image prediction error."
-        },
-        "neural_r2": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Variance explained by predicted neural image frames."
-        },
-        "neural_gradient_mse": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Spatial-gradient error in predicted neural frames, catching over-smoothed image predictions."
-        },
-        "neural_delta_mse": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Frame-to-frame neural change error, catching methods that match marginal images while flattening temporal dynamics."
+          "description": "Mean per-pixel variance explained inside the same long-range target regions."
         }
       },
       "results": {
-        "sbind_noatt": {
-          "type": "baseline",
-          "behavior_mse": 0.5392,
-          "behavior_r2": 0.4624,
-          "neural_mse": 0.0552,
-          "neural_r2": 0.8296
-        },
         "sbind": {
           "type": "proposed",
-          "behavior_mse": 0.4955,
-          "behavior_r2": 0.5059,
+          "longrange_neural_mse": 0.504153,
+          "longrange_neural_r2": 0.664833
+        },
+        "sbind_noatt": {
+          "type": "baseline",
+          "longrange_neural_mse": 1.235222,
+          "longrange_neural_r2": 0.252372
+        },
+        "pca_ridge": {
+          "type": "baseline",
+          "longrange_neural_mse": 1.294224,
+          "longrange_neural_r2": 0.201856
+        },
+        "lagged_pca_ridge": {
+          "type": "baseline",
+          "longrange_neural_mse": 1.170041,
+          "longrange_neural_r2": 0.30068
+        }
+      },
+      "_paper_results": {
+        "_source": "The paper has no region-restricted metric; its attention ablation (Table 1 / A.1, WFCI1) reports whole-frame numbers: SBIND vs NoAtt.",
+        "sbind": {
           "neural_mse": 0.0414,
-          "neural_r2": 0.8724
+          "neural_r2": 0.8724,
+          "behavior_mse": 0.4955,
+          "behavior_r2": 0.5059
+        },
+        "sbind_noatt": {
+          "neural_mse": 0.0552,
+          "neural_r2": 0.8652,
+          "behavior_mse": 0.5392,
+          "behavior_r2": 0.4612
         }
       }
     }
