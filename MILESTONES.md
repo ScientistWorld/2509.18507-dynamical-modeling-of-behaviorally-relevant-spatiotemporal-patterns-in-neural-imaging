@@ -43,4 +43,4 @@
 - Paper direction reproduced: SBIND decodes behavior far better than the PCA baselines and keeps neural prediction (beats PCA(16)+linear on all metrics); removing attention degrades neural (+10%) and long-range (+145%) prediction, beyond seed noise. Open: a heavily lagged 100-PC linear model beats SBIND on whole-frame neural MSE (it loses on behavior and long-range context).
 
 ## Stop Justification
-- Completed at milestone `core_claim`: the paper's two-phase SBIND is reproduced on a scaled synthetic WFCI-like task with a hardened hidden test; the core behavior claim and the attention/long-range claim hold in the paper's direction; WFCI2 (categorical), fUSI and intermittent-behavior settings are not reproduced.
+- Completed at milestone `core_claim`.
