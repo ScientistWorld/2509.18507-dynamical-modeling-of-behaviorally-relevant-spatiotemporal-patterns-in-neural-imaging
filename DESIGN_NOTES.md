@@ -1,3 +1,5 @@
+> **Superseded (2026-12-19):** the evaluation design below describes the pre-hardening gym (artifact `.npz` files, extra metrics). The current design is described in `HARDENING.md` and `briefing/evaluation.md`.
+
 # Train/Test Evaluation Design Notes
 
 ## Checked

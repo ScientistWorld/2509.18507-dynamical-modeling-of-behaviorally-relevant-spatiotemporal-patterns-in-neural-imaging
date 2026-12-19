@@ -103,3 +103,10 @@ This supports the central scaled claim: the actual two-phase SBIND ConvRNN with 
 ## Validation Fix
 
 The external validator rejected the first final package because `behavior_r2` was marked as the paper-consistency primary metric, and the scaled synthetic behavior target produced a much higher absolute R2 than the original WFCI behavior table. `reference.json` now uses `neural_r2` as the primary metric for consistency checks because it is the bounded joint-prediction constraint that remains comparable across the paper dataset and the scaled benchmark. Behavior MSE/R2 remain reported in both experiments and are still used to judge the scaled core claim.
+
+## Hardening iteration 11 (2026-12-19)
+
+The gym was rebuilt around a hidden test; see `HARDENING.md` for the full before/after report. Jobs:
+- `977310fa-8f6`: 30-epoch probe; PCA baselines still too strong on the old world.
+- `934cee71-ffc`: rebalanced world, full reference, variant, baseline and shortcut run.
+- `2da788a4-afc`: final evaluator, tamper attacks, final reference-only scores, `validate.py` passes.

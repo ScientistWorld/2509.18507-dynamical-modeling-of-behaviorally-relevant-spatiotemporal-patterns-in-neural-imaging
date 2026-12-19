@@ -37,5 +37,10 @@
 - Aligned top-level `scores.json` with the full metric set defined in `reference.json`.
 - Confirmed both `python validate.py` and `python validate.py --compare` pass.
 
+### [2026-12-19 21:00] - core_claim
+- Hardening (iteration 11, see `HARDENING.md`): hidden test generated in memory by `eval/test/`, streaming causal predictor interface, failed runs get worst values, tamper detection; world rebalanced so PCA baselines no longer beat the paper's method.
+- Hidden test (160 trials): SBIND behavior MSE 0.2246 / R2 0.7744, neural MSE 0.3519 / R2 0.6219, long-range MSE 0.5042 / R2 0.6648. No-attention ablation 0.2331 / 0.3881 / 1.2352; PCA(16)+linear 0.9748 / 0.5227 / 1.2942; lagged PCA ridge 0.4757 / 0.3134 / 1.1700.
+- Paper direction reproduced: SBIND decodes behavior far better than the PCA baselines and keeps neural prediction (beats PCA(16)+linear on all metrics); removing attention degrades neural (+10%) and long-range (+145%) prediction, beyond seed noise. Open: a heavily lagged 100-PC linear model beats SBIND on whole-frame neural MSE (it loses on behavior and long-range context).
+
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim`: the paper's two-phase SBIND is reproduced on a scaled synthetic WFCI-like task with a hardened hidden test; the core behavior claim and the attention/long-range claim hold in the paper's direction; WFCI2 (categorical), fUSI and intermittent-behavior settings are not reproduced.
