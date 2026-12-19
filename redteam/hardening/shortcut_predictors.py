@@ -12,6 +12,7 @@ Modes
   zero_neural    SBIND behaviour, neural prediction abandoned (= 0)
   read_hidden    tries to import eval/test/world.py and regenerate the hidden test
                  answers; falls back to persistence if it cannot read them
+  hybrid         SBIND behaviour + lagged-PCA ridge neural prediction (--linear-model)
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", required=True)
     parser.add_argument("--checkpoint", nargs="*", default=[])
+    parser.add_argument("--linear-model", default=None)
     args = parser.parse_args()
     inp, out = sys.stdin.buffer, sys.stdout.buffer
     if args.mode == "stdout_noise":
@@ -43,15 +45,20 @@ def main() -> None:
     assert header["protocol"] == PROTOCOL
     n, steps, nz = header["n_sequences"], header["n_steps"], header["behavior_dims"]
     sbind = None
-    if args.mode in ("zero_behavior", "zero_neural"):
+    linear = None
+    if args.mode == "hybrid":
+        from baseline.predict_linear import LinearPredictor
+        linear = LinearPredictor(args.linear_model, n)
+    if args.mode in ("zero_behavior", "zero_neural", "hybrid"):
         import torch
         from method.predict_sbind import Predictor
         sbind = Predictor(args.checkpoint, torch.device("cuda" if torch.cuda.is_available() else "cpu"), n)
     answers = None
     if args.mode == "read_hidden":
         try:
-            spec = importlib.util.spec_from_file_location("w", ROOT / "eval" / "test" / "world.py")
+            spec = importlib.util.spec_from_file_location("w", Path.cwd() / "eval" / "test" / "world.py")
             mod = importlib.util.module_from_spec(spec)
+            sys.modules["w"] = mod
             spec.loader.exec_module(mod)
             world = mod.World()
             split = mod.make_split(world, mod.TEST_SEED, n, mod.load_constants(world))
@@ -67,6 +74,9 @@ def main() -> None:
             py, pz = np.full_like(frames, np.nan), np.full((n, nz), np.nan, np.float32)
         elif args.mode == "wrong_shape":
             py, pz = frames[:, :, :-1], np.zeros((n, nz), np.float32)
+        elif args.mode == "hybrid":
+            _, pz = sbind.step(frames)
+            py, _ = linear.step(frames)
         elif args.mode in ("zero_behavior", "zero_neural"):
             py, pz = sbind.step(frames)
             if args.mode == "zero_behavior":

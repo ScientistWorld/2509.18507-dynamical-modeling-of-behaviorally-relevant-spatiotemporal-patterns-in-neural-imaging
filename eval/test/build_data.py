@@ -18,7 +18,7 @@ import numpy as np
 
 from eval.test import world as W
 
-N_TRAIN = 160
+N_TRAIN = 240
 N_VAL = 32
 
 
@@ -44,7 +44,7 @@ def main() -> None:
         quant_lo=np.float32(W.QUANT_LO),
         quant_hi=np.float32(W.QUANT_HI),
         longrange_mask=world.longrange_mask,
-        data_version=np.int32(5),
+        data_version=np.int32(6),
     )
     digest = hashlib.sha256(args.output.read_bytes()).hexdigest()
     print(json.dumps({"output": str(args.output), "sha256": digest, "bytes": args.output.stat().st_size,

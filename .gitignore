@@ -232,3 +232,8 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+redteam/hardening/job*/parked/
+redteam/hardening/job*/dump/
+
+# The visible benchmark data is agent-authored and small enough for git.
+!data/sbind_world.npz

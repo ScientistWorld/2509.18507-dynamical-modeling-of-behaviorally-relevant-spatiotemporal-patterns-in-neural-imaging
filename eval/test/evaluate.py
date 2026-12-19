@@ -47,6 +47,7 @@ R2_FLOOR = -1.0
 def _load_world():
     spec = importlib.util.spec_from_file_location("_hidden_world", TEST_DIR / "world.py")
     mod = importlib.util.module_from_spec(spec)
+    sys.modules["_hidden_world"] = mod  # dataclasses need the module registered
     spec.loader.exec_module(mod)
     return mod
 

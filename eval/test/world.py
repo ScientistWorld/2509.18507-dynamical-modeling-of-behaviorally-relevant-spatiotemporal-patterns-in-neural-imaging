@@ -8,12 +8,13 @@ written by build_data.py from this module; the hidden test sequences are
 generated in memory from TEST_SEED at test time and never written to disk.
 
 Layout (x = columns, y = rows, both in [-1, 1]; y = -1 is the anterior edge):
-  * 10 smooth global modes with damped-oscillator dynamics (large variance,
+  * 8 smooth global modes with damped-oscillator dynamics (large variance,
     behaviourally irrelevant).
   * Travelling blobs that cross the field at random headings/speeds
     (behaviourally irrelevant, predictable only by tracking motion).
-  * Two long-range pairs: a source spot drives the amplitude of a target spot on
-    the opposite side of the field one frame later (behaviourally irrelevant).
+  * Two long-range pairs: the rectified amplitude of a source spot drives a
+    target spot on the opposite side of the field one frame later
+    (behaviourally irrelevant).
   * Three motor areas: a small spot whose position within the area encodes a
     behavioural variable, with a slowly varying multiplicative gain.
   * A trial structure: an early lateral visual cue encodes a binary choice; a
@@ -46,6 +47,7 @@ QUANT_HI = 4.0
 CONSTANTS_PATH = Path(__file__).resolve().parent / "world_constants.json"
 
 GRID = (np.arange(H, dtype=np.float64) + 0.5) / H * 2.0 - 1.0
+ABS_MEAN = float(np.sqrt(2.0 / np.pi))  # E|p| for p ~ N(0, 1)
 
 
 def _g1(center: float, sigma: float) -> np.ndarray:
@@ -68,10 +70,10 @@ def _ar2_coeffs(r: float, period: float) -> tuple[float, float, float]:
 
 @dataclass
 class WorldConfig:
-    n_global: int = 10
-    global_total_amp: float = 0.70
-    wave_amp: float = 1.6
-    wave_spawn_prob: float = 0.12
+    n_global: int = 8
+    global_total_amp: float = 0.50
+    wave_amp: float = 1.8
+    wave_spawn_prob: float = 0.20
     lr_phi: float = 0.30
     lr_source_amp: float = 1.4
     lr_target_amp: float = 1.3
@@ -84,8 +86,8 @@ class WorldConfig:
     delay_amp: float = 0.9
     go_amp: float = 1.8
     resp_amp: float = 0.8
-    white_noise: float = 0.32
-    smooth_noise: float = 0.18
+    white_noise: float = 0.28
+    smooth_noise: float = 0.15
     smooth_noise_px: float = 1.5
     behavior_noise: float = 0.05
 
@@ -214,7 +216,7 @@ class World:
             head = np.arctan2(-y0, -x0) + rng.normal(0.0, 0.5)
             spd = rng.uniform(0.05, 0.085)
             return [x0, y0, spd * np.cos(head), spd * np.sin(head),
-                    rng.uniform(0.9, 1.5) * cfg.wave_amp / 1.2, rng.uniform(0.08, 0.12)]
+                    rng.uniform(0.9, 1.5) * cfg.wave_amp / 1.2, rng.uniform(0.10, 0.16)]
 
         for _ in range(30):
             waves = [[w[0] + w[2], w[1] + w[3]] + w[2:] for w in waves]
@@ -235,7 +237,7 @@ class World:
             for w in waves:
                 frame += w[4] * blob(w[0], w[1], w[5])
             # long-range pairs: source shows p[t+1]; target shows f(p[t])
-            q = 1.15 * np.tanh(1.4 * p[t]) + cfg.lr_target_noise * q_noise[t]
+            q = 1.7 * (np.abs(p[t]) - ABS_MEAN) + cfg.lr_target_noise * q_noise[t]
             frame += cfg.lr_source_amp * np.tensordot(p[t + 1], self.lr_source, axes=1)
             frame += cfg.lr_target_amp * np.tensordot(q, self.lr_target, axes=1)
             # motor areas
@@ -273,7 +275,7 @@ class World:
                     if nx ** 2 + ny ** 2 < 1.5 ** 2:
                         ex += w[4] * blob(nx, ny, w[5])
                 ex += cfg.lr_source_amp * np.tensordot(cfg.lr_phi * p[t], self.lr_source, axes=1)
-                ex += cfg.lr_target_amp * np.tensordot(1.15 * np.tanh(1.4 * p[t]), self.lr_target, axes=1)
+                ex += cfg.lr_target_amp * np.tensordot(1.7 * (np.abs(p[t]) - ABS_MEAN), self.lr_target, axes=1)
                 m_mean = ma1 * m[t + 1] + ma2 * m[t]
                 gsd = cfg.motor_gain_sd
                 gain_mean = cfg.motor_amp * np.exp(gsd * 0.85 * eta_m[t] + 0.5 * gsd ** 2 * (1 - 0.85 ** 2)
