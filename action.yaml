@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Redteam audit: retrain SBIND reference x3 seeds + weaker/better variants, run shortcuts, hidden test in clean agent workspaces"
+notes: "Redteam round 2: BatchNorm-drift fix variant (80/200 epochs x3 seeds), extra seeds for weaker variants, neural cherry-pick shortcut"
