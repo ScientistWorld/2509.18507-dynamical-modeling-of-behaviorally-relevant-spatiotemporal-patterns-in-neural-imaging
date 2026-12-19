@@ -1,0 +1,30 @@
+{
+  "experiments": {
+    "synthetic_attention_ablation": {
+      "results": {
+        "sbind_trainseq": {
+          "behavior_min_dim_r2": 0.8540165600903129,
+          "behavior_mse": 0.12286254018545151,
+          "behavior_r2": 0.8812652993827476,
+          "neural_delta_mse": 0.19759610295295715,
+          "neural_gradient_mse": 0.10623788833618164,
+          "neural_mse": 0.13408558070659637,
+          "neural_r2": 0.8669965607627755
+        }
+      }
+    },
+    "synthetic_wfci_core": {
+      "results": {
+        "sbind_trainseq": {
+          "behavior_min_dim_r2": 0.8540165600903129,
+          "behavior_mse": 0.12286254018545151,
+          "behavior_r2": 0.8812652993827476,
+          "neural_delta_mse": 0.19759610295295715,
+          "neural_gradient_mse": 0.10623788833618164,
+          "neural_mse": 0.13408558070659637,
+          "neural_r2": 0.8669965607627755
+        }
+      }
+    }
+  }
+}

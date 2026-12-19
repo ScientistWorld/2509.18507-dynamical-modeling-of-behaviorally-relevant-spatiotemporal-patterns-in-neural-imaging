@@ -1,0 +1,1 @@
+wrote checkpoints/sbind_trainseq/predictions.npz {'pred_y': (67, 35, 1, 32, 32), 'true_y': (67, 35, 1, 32, 32), 'pred_z': (67, 35, 3), 'true_z': (67, 35, 3)}

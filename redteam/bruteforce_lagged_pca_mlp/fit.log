@@ -1,0 +1,12 @@
+image ridge alpha=0.1: val mse 0.1167
+image ridge alpha=1.0: val mse 0.1167
+image ridge alpha=10.0: val mse 0.1162
+image ridge alpha=100.0: val mse 0.1138
+image ridge alpha=1000.0: val mse 0.1119
+behavior ridge a=1.0: val mse 0.1150
+behavior ridge a=10.0: val mse 0.1150
+behavior ridge a=100.0: val mse 0.1165
+behavior mlp a=0.001: val mse 0.1631
+behavior mlp a=0.1: val mse 0.1137
+behavior mlp a=1.0: val mse 0.1118
+saved checkpoints/lagged_pca_mlp/predictions.npz
