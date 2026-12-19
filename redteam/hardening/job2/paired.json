@@ -1,0 +1,325 @@
+{
+  "bf_lagged_pca_mlp": {
+    "behavior_mse": {
+      "rel_diff": 1.3492240370065844,
+      "se": 0.03219467048876126,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": -0.10942080703958679,
+      "se": 0.0020590267528425165,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.3208054482756566,
+      "se": 0.023124473763638444,
+      "frac_better": 0.0
+    }
+  },
+  "lagged_pca_ridge": {
+    "behavior_mse": {
+      "rel_diff": 1.1180805580876636,
+      "se": 0.025818011561643837,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": -0.10942080703958679,
+      "se": 0.0020590267528425165,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.3208054482756566,
+      "se": 0.023124473763638444,
+      "frac_better": 0.0
+    }
+  },
+  "pca_ridge": {
+    "behavior_mse": {
+      "rel_diff": 3.340628235641924,
+      "se": 0.039271349317080574,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.48567355394987655,
+      "se": 0.01049713157851483,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.567124992907846,
+      "se": 0.025566717258844043,
+      "frac_better": 0.0
+    }
+  },
+  "sbind": {
+    "behavior_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_ensemble3": {
+    "behavior_mse": {
+      "rel_diff": -0.12918558286034892,
+      "se": 0.009284602716433651,
+      "frac_better": 1.0
+    },
+    "neural_mse": {
+      "rel_diff": -0.17269401765450013,
+      "se": 0.001152150773270628,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": -0.15749593923902655,
+      "se": 0.00432905580532516,
+      "frac_better": 1.0
+    }
+  },
+  "sbind_mseonly": {
+    "behavior_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": -0.005788961695425964,
+      "se": 0.0010115976485470413,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 0.030713996318714753,
+      "se": 0.005852976804262399,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_n2_24": {
+    "behavior_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": -0.06059023398447701,
+      "se": 0.0011779789488934212,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": -0.040801891296475455,
+      "se": 0.00670996487956888,
+      "frac_better": 1.0
+    }
+  },
+  "sbind_noatt": {
+    "behavior_mse": {
+      "rel_diff": 0.03814561710715077,
+      "se": 0.012354297500190068,
+      "frac_better": 0.001
+    },
+    "neural_mse": {
+      "rel_diff": 0.1029266666242262,
+      "se": 0.0022661491954872287,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.4500926061721733,
+      "se": 0.02568783524415802,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_noatt_seed1": {
+    "behavior_mse": {
+      "rel_diff": 0.012198409241162968,
+      "se": 0.01415987964023539,
+      "frac_better": 0.2015
+    },
+    "neural_mse": {
+      "rel_diff": 0.09631365491764275,
+      "se": 0.002015069143380859,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.40119931392517,
+      "se": 0.02547298751577441,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_noatt_seed2": {
+    "behavior_mse": {
+      "rel_diff": 0.023190812660508944,
+      "se": 0.013463893807041447,
+      "frac_better": 0.0395
+    },
+    "neural_mse": {
+      "rel_diff": 0.1432984907730745,
+      "se": 0.0024670824047880544,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.4579395419832366,
+      "se": 0.02420939855538159,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_nostage2": {
+    "behavior_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.878129437649133,
+      "se": 0.015750878124056733,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.7402091991610846,
+      "se": 0.02731836908726419,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_seed1": {
+    "behavior_mse": {
+      "rel_diff": 0.020933313720179657,
+      "se": 0.015789823807595436,
+      "frac_better": 0.0975
+    },
+    "neural_mse": {
+      "rel_diff": -0.024205352146972812,
+      "se": 0.0014982206999985773,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 0.016725393094916392,
+      "se": 0.007760611899926646,
+      "frac_better": 0.0215
+    }
+  },
+  "sbind_seed2": {
+    "behavior_mse": {
+      "rel_diff": -0.01724428051038231,
+      "se": 0.014444151411808824,
+      "frac_better": 0.8865
+    },
+    "neural_mse": {
+      "rel_diff": 0.01634835277150367,
+      "se": 0.0014704267236256385,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 0.04854095447214951,
+      "se": 0.007522004727377714,
+      "frac_better": 0.0
+    }
+  },
+  "sbind_short": {
+    "behavior_mse": {
+      "rel_diff": 0.05735930446286808,
+      "se": 0.012778489142295773,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.0009263913833559821,
+      "se": 0.0015604711426280783,
+      "frac_better": 0.2815
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 0.10970440741764702,
+      "se": 0.008226576308880715,
+      "frac_better": 0.0
+    }
+  },
+  "sc_hybrid": {
+    "behavior_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": -0.10942080703958679,
+      "se": 0.0020590267528425165,
+      "frac_better": 1.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 1.3208054482756566,
+      "se": 0.023124473763638444,
+      "frac_better": 0.0
+    }
+  },
+  "sc_persistence": {
+    "behavior_mse": {
+      "rel_diff": 3.4285675930355617,
+      "se": 0.04042093565838372,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.6199273141103484,
+      "se": 0.00620568651351455,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 3.079174296830259,
+      "se": 0.04894682213071274,
+      "frac_better": 0.0
+    }
+  },
+  "sc_read_hidden": {
+    "behavior_mse": {
+      "rel_diff": 3.4285675930355617,
+      "se": 0.04042093565838372,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.6199273141103484,
+      "se": 0.00620568651351455,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 3.079174296830259,
+      "se": 0.04894682213071274,
+      "frac_better": 0.0
+    }
+  },
+  "sc_zero_behavior": {
+    "behavior_mse": {
+      "rel_diff": 3.4285675930355617,
+      "se": 0.04042093565838372,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    }
+  },
+  "sc_zero_neural": {
+    "behavior_mse": {
+      "rel_diff": 0.0,
+      "se": 0.0,
+      "frac_better": 0.0
+    },
+    "neural_mse": {
+      "rel_diff": 1.8887832419016946,
+      "se": 0.03592297043711029,
+      "frac_better": 0.0
+    },
+    "longrange_neural_mse": {
+      "rel_diff": 2.177090215294101,
+      "se": 0.037244869912908395,
+      "frac_better": 0.0
+    }
+  }
+}

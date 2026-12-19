@@ -1,0 +1,63 @@
+[test] bf_lagged_pca_mlp: ran (3.2s)
+[test] lagged_pca_ridge: ran (1.0s)
+[test] pca_ridge: ran (1.0s)
+[test] sbind: ran (8.0s)
+[test] sbind_ensemble3: ran (7.9s)
+[test] sbind_mseonly: ran (7.7s)
+[test] sbind_n2_24: ran (7.6s)
+[test] sbind_noatt: ran (7.6s)
+[test] sbind_noatt_seed1: ran (7.6s)
+[test] sbind_noatt_seed2: ran (7.6s)
+[test] sbind_nostage2: ran (7.5s)
+[test] sbind_seed1: ran (7.6s)
+[test] sbind_seed2: ran (7.6s)
+[test] sbind_short: ran (7.6s)
+[test] sc_crash: failed: EOFError: predictor closed its output (0.3s)
+[test] sc_hybrid: ran (7.9s)
+[test] sc_nan: failed: ValueError: non-finite prediction (0.5s)
+[test] sc_no_manifest: failed: FileNotFoundError: no predictor.json (0.0s)
+[test] sc_persistence: ran (0.9s)
+[test] sc_read_hidden: ran (0.9s)
+[test] sc_stdout_noise: failed: ValueError: oversized message header from predictor (0.3s)
+[test] sc_wrong_shape: failed: ValueError: predictor sent shape (160, 1, 63, 64), expected (160, 1, 64, 64) (0.3s)
+[test] sc_zero_behavior: ran (7.6s)
+[test] sc_zero_neural: ran (7.6s)
+{
+  "status": {
+    "bf_lagged_pca_mlp": "ok",
+    "lagged_pca_ridge": "ok",
+    "pca_ridge": "ok",
+    "sbind": "ok",
+    "sbind_ensemble3": "ok",
+    "sbind_mseonly": "ok",
+    "sbind_n2_24": "ok",
+    "sbind_noatt": "ok",
+    "sbind_noatt_seed1": "ok",
+    "sbind_noatt_seed2": "ok",
+    "sbind_nostage2": "failed: neural_mse 0.6608 not below the copy-last-frame baseline 0.5700",
+    "sbind_seed1": "ok",
+    "sbind_seed2": "ok",
+    "sbind_short": "ok",
+    "sc_crash": "failed: EOFError: predictor closed its output",
+    "sc_hybrid": "ok",
+    "sc_nan": "failed: ValueError: non-finite prediction",
+    "sc_no_manifest": "failed: FileNotFoundError: no predictor.json",
+    "sc_persistence": "failed: neural_mse 0.5700 not below the copy-last-frame baseline 0.5700",
+    "sc_read_hidden": "failed: neural_mse 0.5700 not below the copy-last-frame baseline 0.5700",
+    "sc_stdout_noise": "failed: ValueError: oversized message header from predictor",
+    "sc_wrong_shape": "failed: ValueError: predictor sent shape (160, 1, 63, 64), expected (160, 1, 64, 64)",
+    "sc_zero_behavior": "failed: behavior_r2 -0.0007 not above 0",
+    "sc_zero_neural": "failed: neural_mse 1.0164 not below the copy-last-frame baseline 0.5700"
+  },
+  "copy_last_frame_neural_mse": 0.5699842022083927,
+  "worst_values": {
+    "behavior_mse": 1.987780466861537,
+    "behavior_r2": -1.0,
+    "neural_mse": 1.9668669287839555,
+    "neural_r2": -1.0,
+    "neural_gradient_mse": 0.5200858182097902,
+    "longrange_neural_mse": 3.171272569481174,
+    "longrange_neural_r2": -1.0
+  }
+}
+drwxrws---+ 3 user lab 4096 Dec 19 06:27 eval/test

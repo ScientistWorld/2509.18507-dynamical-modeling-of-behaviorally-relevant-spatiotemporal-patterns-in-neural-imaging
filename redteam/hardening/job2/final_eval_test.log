@@ -1,0 +1,22 @@
+[test] lagged_pca_ridge: ran (0.8s)
+[test] pca_ridge: ran (0.8s)
+[test] sbind: ran (7.5s)
+[test] sbind_noatt: ran (7.4s)
+{
+  "status": {
+    "lagged_pca_ridge": "ok",
+    "pca_ridge": "ok",
+    "sbind": "ok",
+    "sbind_noatt": "ok"
+  },
+  "copy_last_frame_neural_mse": 0.5699842022083927,
+  "worst_values": {
+    "behavior_mse": 1.987780466861537,
+    "behavior_r2": -1.0,
+    "neural_mse": 1.9668669287839555,
+    "neural_r2": -1.0,
+    "neural_gradient_mse": 0.5200858182097902,
+    "longrange_neural_mse": 3.171272569481174,
+    "longrange_neural_r2": -1.0
+  }
+}

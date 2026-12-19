@@ -1,6 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 action: submit
-gpus: 1
-test: true
+gpus: 2
+test: false
 milestone: core_claim
-notes: "Hardening job 1: build hidden-world data (eval/test), diagnostics, streaming-evaluator smoke test, 30-epoch SBIND/noatt/nostage2 probes, shortcut checks"
+notes: "Hardening job 2: rebuild rebalanced hidden world; reference SBIND alone (80 ep/phase), 3 seeds, noatt x3, n2=24, nostage2, mse-only, short, PCA baselines, brute force, shortcuts; paired hidden test; final reference-only scores"

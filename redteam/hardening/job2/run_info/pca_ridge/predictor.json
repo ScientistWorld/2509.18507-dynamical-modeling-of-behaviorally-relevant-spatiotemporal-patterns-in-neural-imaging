@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "baseline.predict_linear",
+    "--model",
+    "checkpoints/pca_ridge/linear_model.npz"
+  ]
+}

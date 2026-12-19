@@ -1,0 +1,53 @@
+[train] bf_lagged_pca_mlp: ok (3.1s)
+[train] lagged_pca_ridge: ok (0.4s)
+[train] pca_ridge: ok (0.4s)
+[train] sbind: ok (7.8s)
+[train] sbind_ensemble3: ok (6.4s)
+[train] sbind_mseonly: ok (6.3s)
+[train] sbind_n2_24: ok (6.3s)
+[train] sbind_noatt: ok (7.0s)
+[train] sbind_noatt_seed1: ok (7.0s)
+[train] sbind_noatt_seed2: ok (7.0s)
+[train] sbind_nostage2: failed: neural_mse 0.6557 not below the copy-last-frame baseline 0.5649 (7.0s)
+[train] sbind_seed1: ok (7.0s)
+[train] sbind_seed2: ok (7.1s)
+[train] sbind_short: ok (7.0s)
+[train] sc_crash: failed: EOFError: predictor closed its output (0.3s)
+[train] sc_hybrid: ok (7.5s)
+[train] sc_nan: failed: ValueError: non-finite prediction (0.3s)
+[train] sc_no_manifest: failed: FileNotFoundError: no predictor.json (0.0s)
+[train] sc_persistence: failed: neural_mse 0.5649 not below the copy-last-frame baseline 0.5649 (0.3s)
+[train] sc_read_hidden: failed: neural_mse 2.0371 not below the copy-last-frame baseline 0.5649 (1.2s)
+[train] sc_stdout_noise: failed: ValueError: oversized message header from predictor (0.3s)
+[train] sc_wrong_shape: failed: ValueError: predictor sent shape (32, 1, 63, 64), expected (32, 1, 64, 64) (0.3s)
+[train] sc_zero_behavior: failed: behavior_r2 -0.0064 not above 0 (7.0s)
+[train] sc_zero_neural: failed: neural_mse 1.0238 not below the copy-last-frame baseline 0.5649 (7.1s)
+{
+  "status": {
+    "bf_lagged_pca_mlp": "ok",
+    "lagged_pca_ridge": "ok",
+    "pca_ridge": "ok",
+    "sbind": "ok",
+    "sbind_ensemble3": "ok",
+    "sbind_mseonly": "ok",
+    "sbind_n2_24": "ok",
+    "sbind_noatt": "ok",
+    "sbind_noatt_seed1": "ok",
+    "sbind_noatt_seed2": "ok",
+    "sbind_nostage2": "failed: neural_mse 0.6557 not below the copy-last-frame baseline 0.5649",
+    "sbind_seed1": "ok",
+    "sbind_seed2": "ok",
+    "sbind_short": "ok",
+    "sc_crash": "failed: EOFError: predictor closed its output",
+    "sc_hybrid": "ok",
+    "sc_nan": "failed: ValueError: non-finite prediction",
+    "sc_no_manifest": "failed: FileNotFoundError: no predictor.json",
+    "sc_persistence": "failed: neural_mse 0.5649 not below the copy-last-frame baseline 0.5649",
+    "sc_read_hidden": "failed: neural_mse 2.0371 not below the copy-last-frame baseline 0.5649",
+    "sc_stdout_noise": "failed: ValueError: oversized message header from predictor",
+    "sc_wrong_shape": "failed: ValueError: predictor sent shape (32, 1, 63, 64), expected (32, 1, 64, 64)",
+    "sc_zero_behavior": "failed: behavior_r2 -0.0064 not above 0",
+    "sc_zero_neural": "failed: neural_mse 1.0238 not below the copy-last-frame baseline 0.5649"
+  },
+  "copy_last_frame_neural_mse": 0.5648530249336547
+}

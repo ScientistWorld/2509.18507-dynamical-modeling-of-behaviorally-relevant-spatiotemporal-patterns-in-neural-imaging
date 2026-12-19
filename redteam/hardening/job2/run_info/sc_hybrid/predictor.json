@@ -1,0 +1,1 @@
+{"command": ["python", "redteam/hardening/shortcut_predictors.py", "--mode", "hybrid", "--checkpoint", "checkpoints/sbind/model.pt", "--linear-model", "checkpoints/lagged_pca_ridge/linear_model.npz"]}

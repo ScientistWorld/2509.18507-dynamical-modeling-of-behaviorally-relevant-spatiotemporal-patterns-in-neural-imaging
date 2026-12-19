@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "method.predict_sbind",
+    "--checkpoint",
+    "checkpoints/sbind_n2_24/model.pt"
+  ]
+}

@@ -1,0 +1,43 @@
+data 15
+data 0
+data 0
+data 0
+train_sbind rc=0 1375
+train_sbind rc=0 1382
+train_sbind_short rc=0 1990
+train_sbind_short rc=0 1999
+train_sbind rc=0 1877
+train_sbind_noatt_seed2 rc=0 3833
+train_sbind_noatt_seed2 rc=0 3875
+train_sbind_noatt_seed1 rc=0 3960
+train_sbind_noatt rc=0 4171
+train_sbind_nostage2 rc=0 4198
+train_sbind_noatt rc=0 4157
+train_sbind_noatt_seed1 rc=0 4181
+train_sbind_nostage2 rc=0 4191
+train_sbind_noatt_seed2 rc=0 4527
+train_sbind_noatt_seed1 rc=0 4650
+train_sbind_nostage2 rc=0 4679
+train_sbind_noatt rc=0 4684
+train_sbind_mseonly rc=0 6004
+train_sbind_seed1 rc=0 6170
+train_sbind_mseonly rc=0 6245
+train_sbind_seed1 rc=0 6246
+train_sbind_n2_24 rc=0 6360
+train_sbind_seed2 rc=0 6345
+train_sbind_seed2 rc=0 6477
+train_sbind_n2_24 rc=0 6418
+train_sbind_mseonly rc=0 6571
+train_sbind_n2_24 rc=0 6619
+train_sbind_seed1 rc=0 6652
+train_sbind_seed2 rc=0 6692
+baselines 8047
+stageB 8047
+baselines 8024
+stageB 8024
+baselines 7869
+stageB 7869
+eval_train_all 7973
+eval_test_all 8094
+diagnostics 8110
+final 8162

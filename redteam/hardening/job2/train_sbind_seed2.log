@@ -1,0 +1,1 @@
+{"outdir": "checkpoints/sbind_seed2", "best_val": {"behavior": 0.21615730226039886, "c1": 2.200249671936035, "stage2": 1.4623603820800781}, "train_seconds": 4739.539370059967}

@@ -1,0 +1,1 @@
+{"outdir": "checkpoints/sbind_mseonly", "best_val": {"behavior": 0.22240608930587769, "c1": 0.650634378194809, "stage2": 0.35304392874240875}, "train_seconds": 4616.5376007556915}

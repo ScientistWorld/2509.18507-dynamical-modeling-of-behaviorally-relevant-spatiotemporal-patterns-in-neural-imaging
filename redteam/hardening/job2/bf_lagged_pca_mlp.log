@@ -1,0 +1,4 @@
+{"hidden": [256], "alpha": 0.001, "val_behavior_mse": 0.7499428391456604}
+{"hidden": [256, 256], "alpha": 0.001, "val_behavior_mse": 0.7353039383888245}
+{"hidden": [512, 256], "alpha": 0.01, "val_behavior_mse": 0.5382279753684998}
+{"chosen": {"hidden": [512, 256], "alpha": 0.01}, "val_behavior_mse": 0.5382279753684998}

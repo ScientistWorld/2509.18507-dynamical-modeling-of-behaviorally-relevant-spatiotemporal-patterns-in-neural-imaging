@@ -1,0 +1,1 @@
+{"command": ["python", "/home/user/redteam/hardening/bruteforce_mlp.py", "serve", "--model", "/home/user/checkpoints/bf_lagged_pca_mlp/bf.pkl"]}

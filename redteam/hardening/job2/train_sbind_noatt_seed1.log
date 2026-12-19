@@ -1,0 +1,1 @@
+{"outdir": "checkpoints/sbind_noatt_seed1", "best_val": {"behavior": 0.22467445582151413, "c1": 2.041145920753479, "stage2": 1.507033109664917}, "train_seconds": 2695.2673852443695}
