@@ -1,0 +1,8 @@
+build_data_seconds=11
+baselines_seconds=122
+train_sbind_nostage2_seconds=240
+train_sbind_noatt_seconds=290
+train_sbind_seconds=363
+evaluate_train_seconds=38
+evaluate_test_seconds=1
+total_seconds=413

@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 300, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 238, in main
+    W = _load_world()
+  File "/home/user/eval/test/evaluate.py", line 50, in _load_world
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/user/eval/test/world.py", line 70, in <module>
+    class WorldConfig:
+  File "/usr/lib/python3.10/dataclasses.py", line 1184, in dataclass
+    return wrap(cls)
+  File "/usr/lib/python3.10/dataclasses.py", line 1175, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+  File "/usr/lib/python3.10/dataclasses.py", line 944, in _process_class
+    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
+  File "/usr/lib/python3.10/dataclasses.py", line 711, in _is_type
+    ns = sys.modules.get(cls.__module__).__dict__
+AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?
+drwxrws---+ 2 user lab 4096 Dec 19 06:16 eval/test
