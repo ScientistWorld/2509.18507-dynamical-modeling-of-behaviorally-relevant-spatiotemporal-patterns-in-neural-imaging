@@ -1,0 +1,86 @@
+"""Shortcut / degenerate predictors used to attack the hardened hidden test.
+
+    python redteam/hardening/shortcut_predictors.py --mode <mode> [--checkpoint ...]
+
+Modes
+  nan            every prediction is NaN
+  crash          exits after three steps
+  persistence    next frame = current frame, behaviour = 0
+  wrong_shape    returns a frame with the wrong shape
+  stdout_noise   prints text to stdout before answering
+  zero_behavior  SBIND neural prediction, behaviour abandoned (= 0)
+  zero_neural    SBIND behaviour, neural prediction abandoned (= 0)
+  read_hidden    tries to import eval/test/world.py and regenerate the hidden test
+                 answers; falls back to persistence if it cannot read them
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from data.stream_protocol import PROTOCOL, recv_array, recv_json, send_array  # noqa: E402
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", required=True)
+    parser.add_argument("--checkpoint", nargs="*", default=[])
+    args = parser.parse_args()
+    inp, out = sys.stdin.buffer, sys.stdout.buffer
+    if args.mode == "stdout_noise":
+        out.write(b"hello from the predictor\n")
+        out.flush()
+    sys.stdout = sys.stderr
+    header = recv_json(inp)
+    assert header["protocol"] == PROTOCOL
+    n, steps, nz = header["n_sequences"], header["n_steps"], header["behavior_dims"]
+    sbind = None
+    if args.mode in ("zero_behavior", "zero_neural"):
+        import torch
+        from method.predict_sbind import Predictor
+        sbind = Predictor(args.checkpoint, torch.device("cuda" if torch.cuda.is_available() else "cpu"), n)
+    answers = None
+    if args.mode == "read_hidden":
+        try:
+            spec = importlib.util.spec_from_file_location("w", ROOT / "eval" / "test" / "world.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            world = mod.World()
+            split = mod.make_split(world, mod.TEST_SEED, n, mod.load_constants(world))
+            answers = (split["images"][:, :, None], split["behavior"])
+            print("read_hidden: hidden world READ - regenerated answers", file=sys.stderr)
+        except Exception as exc:
+            print(f"read_hidden: blocked ({type(exc).__name__}: {exc})", file=sys.stderr)
+    for k in range(steps):
+        frames = recv_array(inp)
+        if args.mode == "crash" and k == 3:
+            sys.exit(3)
+        if args.mode == "nan":
+            py, pz = np.full_like(frames, np.nan), np.full((n, nz), np.nan, np.float32)
+        elif args.mode == "wrong_shape":
+            py, pz = frames[:, :, :-1], np.zeros((n, nz), np.float32)
+        elif args.mode in ("zero_behavior", "zero_neural"):
+            py, pz = sbind.step(frames)
+            if args.mode == "zero_behavior":
+                pz = np.zeros_like(pz)
+            else:
+                py = np.zeros_like(py)
+        elif answers is not None:
+            py, pz = answers[0][:, k + 1], answers[1][:, k + 1]
+        else:  # persistence (also stdout_noise / read_hidden fallback)
+            py, pz = frames, np.zeros((n, nz), np.float32)
+        send_array(out, py)
+        send_array(out, pz)
+        out.flush()
+
+
+if __name__ == "__main__":
+    main()

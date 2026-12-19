@@ -1,198 +1,214 @@
+"""Visible (train-side) evaluation for the neural-imaging gym.
+
+Scores every directory under ``checkpoints/`` through the same streaming
+interface the hidden test uses (protocol ``sbind-stream-v1``, documented in
+``data/stream_protocol.py``), on the visible validation trials of
+``data/sbind_world.npz``.  Writes ``scoring/scores_train.json``.
+
+A method is scored as failed (fixed worst value in every metric) if it has no
+``predictor.json``, crashes, returns a wrong shape or a non-finite value,
+predicts neural frames no better than copying the last frame, or decodes
+behaviour no better than its mean.
+"""
+
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import struct
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import numpy as np
 
-
-SLICE = "train"
-SLICE_OFFSET = 0
-EXPERIMENTS = ("synthetic_wfci_core", "synthetic_attention_ablation")
-REQUIRED_ARRAYS = ("pred_y", "true_y", "pred_z", "true_z")
-OFFICIAL_SCORES = Path("scoring/scores.json")
-AUXILIARY_SCORES = Path("scoring/auxiliary_scores.json")
-LEGACY_METHOD_ALIASES = {
-    "baseline_pca_ridge": "pca_ridge",
-    "sbind_synthetic": "sbind",
-}
+ROOT = Path(__file__).resolve().parents[2]
+PROTOCOL = "sbind-stream-v1"
+CORE = "synthetic_wfci_core"
+LONGRANGE = "synthetic_longrange_context"
+CORE_METRICS = ("behavior_mse", "behavior_r2", "neural_mse", "neural_r2", "neural_gradient_mse")
+LR_METRICS = ("longrange_neural_mse", "longrange_neural_r2")
+HIGHER = {"behavior_r2", "neural_r2", "longrange_neural_r2"}
+R2_FLOOR = -1.0
 
 
-def mse(pred: np.ndarray, true: np.ndarray) -> float:
-    return float(np.mean((pred - true) ** 2))
-
-
-def r2(pred: np.ndarray, true: np.ndarray) -> float:
-    ss_res = float(np.sum((true - pred) ** 2))
-    ss_tot = float(np.sum((true - true.mean()) ** 2))
-    return float(1.0 - ss_res / (ss_tot + 1e-12))
-
-
-def behavior_min_dim_r2(pred: np.ndarray, true: np.ndarray) -> float:
-    pred_flat = pred.reshape(-1, pred.shape[-1])
-    true_flat = true.reshape(-1, true.shape[-1])
-    scores = [r2(pred_flat[:, dim], true_flat[:, dim]) for dim in range(true_flat.shape[-1])]
-    return float(np.min(scores))
-
-
-def neural_gradient_mse(pred: np.ndarray, true: np.ndarray) -> float:
-    pred_dy = np.diff(pred, axis=-2)
-    true_dy = np.diff(true, axis=-2)
-    pred_dx = np.diff(pred, axis=-1)
-    true_dx = np.diff(true, axis=-1)
-    return float(0.5 * (np.mean((pred_dy - true_dy) ** 2) + np.mean((pred_dx - true_dx) ** 2)))
-
-
-def neural_delta_mse(pred: np.ndarray, true: np.ndarray) -> float:
-    if pred.shape[1] < 2:
-        raise ValueError("Prediction arrays need at least two time steps for temporal-delta scoring")
-    pred_delta = np.diff(pred, axis=1)
-    true_delta = np.diff(true, axis=1)
-    return mse(pred_delta, true_delta)
-
-
-def canonical_method_name(path: Path, used_names: set[str]) -> str:
-    raw_name = path.parent.name
-    candidate = LEGACY_METHOD_ALIASES.get(raw_name, raw_name)
-    if candidate not in used_names:
-        return candidate
-    return raw_name
-
-
-def discover_prediction_files(checkpoints_dir: Path) -> dict[str, Path]:
-    discovered: dict[str, Path] = {}
-    used_names: set[str] = set()
-    for path in sorted(checkpoints_dir.glob("*/predictions.npz")):
-        method_name = canonical_method_name(path, used_names)
-        if method_name in discovered:
-            raise ValueError(f"Duplicate method name {method_name!r} from {path}")
-        discovered[method_name] = path
-        used_names.add(method_name)
-    return discovered
-
-
-def add_optional_prediction(
-    predictions: dict[str, Path],
-    method_name: str,
-    path: Path | None,
-) -> None:
-    if path is None:
-        return
-    if not path.exists():
-        raise FileNotFoundError(f"{method_name} prediction file not found: {path}")
-    predictions[method_name] = path
-
-
-def methods_by_experiment_from_scores(path: Path) -> dict[str, list[str]]:
-    if not path.exists():
-        return {}
-    with path.open() as f:
-        scores = json.load(f)
-    experiments = scores.get("experiments", {})
-    methods_by_experiment: dict[str, list[str]] = {}
-    for experiment, payload in experiments.items():
-        results = payload.get("results", {})
-        methods_by_experiment[experiment] = sorted(results)
-    return methods_by_experiment
-
-
-def methods_from_scores(path: Path) -> set[str]:
-    methods_by_experiment = methods_by_experiment_from_scores(path)
-    return {
-        method_name
-        for method_names in methods_by_experiment.values()
-        for method_name in method_names
-    }
-
-
-def validate_arrays(data: np.lib.npyio.NpzFile, path: Path) -> int:
-    missing = [name for name in REQUIRED_ARRAYS if name not in data.files]
-    if missing:
-        raise ValueError(f"{path} is missing required arrays: {', '.join(missing)}")
-    lengths = {name: int(data[name].shape[0]) for name in REQUIRED_ARRAYS}
-    if len(set(lengths.values())) != 1:
-        raise ValueError(f"{path} arrays disagree on first dimension: {lengths}")
-    n_examples = next(iter(lengths.values()))
-    if n_examples < 2:
-        raise ValueError(f"{path} must contain at least two examples for a train/test split")
-    return n_examples
-
-
-def score_file(path: Path) -> dict[str, float]:
+def load_visible(path: Path):
     data = np.load(path)
-    n_examples = validate_arrays(data, path)
-    indices = np.arange(SLICE_OFFSET, n_examples, 2)
-    if indices.size == 0:
-        raise ValueError(f"{path} has no examples assigned to the {SLICE} slice")
-    pred_y = data["pred_y"][indices]
-    true_y = data["true_y"][indices]
-    pred_z = data["pred_z"][indices]
-    true_z = data["true_z"][indices]
-    return {
-        "behavior_mse": mse(pred_z, true_z),
-        "behavior_r2": r2(pred_z, true_z),
-        "behavior_min_dim_r2": behavior_min_dim_r2(pred_z, true_z),
-        "neural_mse": mse(pred_y, true_y),
-        "neural_r2": r2(pred_y, true_y),
-        "neural_gradient_mse": neural_gradient_mse(pred_y, true_y),
-        "neural_delta_mse": neural_delta_mse(pred_y, true_y),
-    }
+    lo, hi = float(data["quant_lo"]), float(data["quant_hi"])
+    q = data["val_images"]
+    images = (q.astype(np.float32) * np.float32((hi - lo) / 255.0) + np.float32(lo))[:, :, None]
+    return images.astype(np.float32), data["val_behavior"].astype(np.float32), data["longrange_mask"].astype(bool)
 
 
-def build_scores(predictions: dict[str, Path]) -> dict[str, object]:
-    if not predictions:
-        raise FileNotFoundError("No prediction artifacts found under checkpoints/*/predictions.npz")
-    official_methods_by_experiment = methods_by_experiment_from_scores(OFFICIAL_SCORES)
-    auxiliary_methods = methods_from_scores(AUXILIARY_SCORES)
-    official_methods = {
-        method_name
-        for method_names in official_methods_by_experiment.values()
-        for method_name in method_names
-    }
-    future_methods = sorted(set(predictions) - official_methods - auxiliary_methods)
-    scored_cache: dict[str, dict[str, float]] = {}
-    experiments: dict[str, object] = {}
-    for experiment in EXPERIMENTS:
-        method_names = official_methods_by_experiment.get(experiment, sorted(predictions))
-        method_names = sorted(set(method_names).union(future_methods))
-        missing = [name for name in method_names if name not in predictions]
-        if missing:
-            raise FileNotFoundError(
-                f"Train scoring could not find prediction artifacts for {experiment}: "
-                f"{', '.join(missing)}"
-            )
-        results = {}
-        for method_name in method_names:
-            if method_name not in scored_cache:
-                scored_cache[method_name] = score_file(predictions[method_name])
-            results[method_name] = scored_cache[method_name]
-        experiments[experiment] = {"results": results}
-    return {
-        "experiments": experiments
-    }
+def _read_exact(fp, n):
+    chunks = []
+    while n > 0:
+        b = fp.read(n)
+        if not b:
+            raise EOFError("predictor closed its output")
+        chunks.append(b)
+        n -= len(b)
+    return b"".join(chunks)
+
+
+def _send_json(fp, obj):
+    payload = json.dumps(obj).encode("utf-8")
+    fp.write(struct.pack("<Q", len(payload)))
+    fp.write(payload)
+
+
+def _recv_json(fp):
+    (n,) = struct.unpack("<Q", _read_exact(fp, 8))
+    if n > (1 << 16):
+        raise ValueError("oversized message header from predictor")
+    return json.loads(_read_exact(fp, n).decode("utf-8"))
+
+
+def _send_array(fp, arr):
+    arr = np.ascontiguousarray(arr, dtype=np.float32)
+    _send_json(fp, {"dtype": "<f4", "shape": list(arr.shape)})
+    fp.write(arr.tobytes())
+
+
+def _recv_array(fp, expected_shape):
+    meta = _recv_json(fp)
+    dtype = meta.get("dtype")
+    if dtype not in ("<f4", "<f8"):
+        raise ValueError(f"predictor sent dtype {dtype!r}")
+    shape = tuple(int(v) for v in meta.get("shape", []))
+    if shape != tuple(expected_shape):
+        raise ValueError(f"predictor sent shape {shape}, expected {tuple(expected_shape)}")
+    nbytes = int(np.prod(shape)) * np.dtype(dtype).itemsize
+    return np.frombuffer(_read_exact(fp, nbytes), dtype=np.dtype(dtype)).reshape(shape).astype(np.float32)
+
+
+def stream(method_dir: Path, images: np.ndarray, nz: int, log_path: Path):
+    spec_path = method_dir / "predictor.json"
+    if not spec_path.is_file():
+        raise FileNotFoundError("no predictor.json")
+    spec = json.loads(spec_path.read_text())
+    cmd = spec.get("command") if isinstance(spec, dict) else None
+    if not (isinstance(cmd, list) and cmd and all(isinstance(c, str) for c in cmd)):
+        raise ValueError("predictor.json must hold {'command': [str, ...]}")
+    n, t_len = images.shape[:2]
+    steps = t_len - 1
+    pred_y = np.empty((n, steps) + images.shape[2:], dtype=np.float32)
+    pred_z = np.empty((n, steps, nz), dtype=np.float32)
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    with open(log_path, "wb") as log:
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, env=env)
+        try:
+            _send_json(proc.stdin, {"protocol": PROTOCOL, "n_sequences": int(n), "n_steps": int(steps),
+                                    "image_shape": list(images.shape[2:]), "behavior_dims": int(nz)})
+            for k in range(steps):
+                _send_array(proc.stdin, images[:, k])
+                proc.stdin.flush()
+                pred_y[:, k] = _recv_array(proc.stdout, (n,) + images.shape[2:])
+                pred_z[:, k] = _recv_array(proc.stdout, (n, nz))
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+    if not (np.isfinite(pred_y).all() and np.isfinite(pred_z).all()):
+        raise ValueError("non-finite prediction")
+    return pred_y, pred_z
+
+
+class Scorer:
+    def __init__(self, images, behavior, mask):
+        self.y = images[:, 1:].astype(np.float32)
+        self.z = behavior[:, 1:].astype(np.float64)
+        self.mask = mask
+        y64 = self.y.astype(np.float64)
+        flat = y64.reshape(-1, *self.y.shape[-2:])
+        self.sst_pix = ((flat - flat.mean(axis=0)) ** 2).sum(axis=0)
+        zf = self.z.reshape(-1, self.z.shape[-1])
+        self.sst_dim = ((zf - zf.mean(axis=0)) ** 2).sum(axis=0)
+        self.count = flat.shape[0]
+        var_pix = self.sst_pix / self.count
+        grad_zero = 0.5 * (np.mean(np.diff(y64, axis=-2) ** 2) + np.mean(np.diff(y64, axis=-1) ** 2))
+        self.worst = {
+            "behavior_mse": float(2.0 * np.mean(self.sst_dim / zf.shape[0])),
+            "behavior_r2": R2_FLOOR,
+            "neural_mse": float(2.0 * var_pix.mean()),
+            "neural_r2": R2_FLOOR,
+            "neural_gradient_mse": float(2.0 * grad_zero),
+            "longrange_neural_mse": float(2.0 * var_pix[mask].mean()),
+            "longrange_neural_r2": R2_FLOOR,
+        }
+        self.persistence_mse = float(np.mean((images[:, 1:].astype(np.float64) - images[:, :-1]) ** 2))
+
+    def metrics(self, pred_y, pred_z):
+        err_z = pred_z.astype(np.float64) - self.z
+        sse_dim = (err_z.reshape(-1, err_z.shape[-1]) ** 2).sum(axis=0)
+        sse_pix = np.zeros(self.sst_pix.shape)
+        gy = gx = 0.0
+        for i in range(pred_y.shape[0]):
+            e = pred_y[i].astype(np.float64) - self.y[i]
+            sse_pix += (e.reshape(-1, *e.shape[-2:]) ** 2).sum(axis=0)
+            gy += float(np.sum(np.diff(e, axis=-2) ** 2))
+            gx += float(np.sum(np.diff(e, axis=-1) ** 2))
+        h, w = self.sst_pix.shape
+        r2_pix = 1.0 - sse_pix / np.maximum(self.sst_pix, 1e-12)
+        return {
+            "behavior_mse": float(np.mean(err_z ** 2)),
+            "behavior_r2": float(np.mean(1.0 - sse_dim / np.maximum(self.sst_dim, 1e-12))),
+            "neural_mse": float(sse_pix.sum() / (self.count * h * w)),
+            "neural_r2": float(r2_pix.mean()),
+            "neural_gradient_mse": float(0.5 * (gy / (self.count * (h - 1) * w) + gx / (self.count * h * (w - 1)))),
+            "longrange_neural_mse": float(sse_pix[self.mask].sum() / (self.count * self.mask.sum())),
+            "longrange_neural_r2": float(r2_pix[self.mask].mean()),
+        }
+
+    def apply_constraints(self, raw):
+        if raw is None or not all(np.isfinite(v) for v in raw.values()):
+            return dict(self.worst), "failed: no valid predictions"
+        if raw["neural_mse"] >= self.persistence_mse:
+            return dict(self.worst), (f"failed: neural_mse {raw['neural_mse']:.4f} not below the "
+                                      f"copy-last-frame baseline {self.persistence_mse:.4f}")
+        if raw["behavior_r2"] <= 0.0:
+            return dict(self.worst), f"failed: behavior_r2 {raw['behavior_r2']:.4f} not above 0"
+        return {k: (max(v, self.worst[k]) if k in HIGHER else min(v, self.worst[k])) for k, v in raw.items()}, "ok"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Score the visible train slice of saved SBIND-style prediction artifacts."
-    )
-    parser.add_argument("--checkpoints-dir", type=Path, default=Path("checkpoints"))
-    parser.add_argument("--sbind", type=Path, default=None)
-    parser.add_argument("--sbind-noatt", type=Path, default=None)
-    parser.add_argument("--baseline", type=Path, default=None)
-    parser.add_argument("--output", type=Path, default=Path("scoring/scores_train.json"))
+    parser = argparse.ArgumentParser(description="Score every checkpoints/<method>/ on the visible validation trials.")
+    parser.add_argument("--data", type=Path, default=ROOT / "data" / "sbind_world.npz")
+    parser.add_argument("--checkpoints-dir", type=Path, default=ROOT / "checkpoints")
+    parser.add_argument("--output", type=Path, default=ROOT / "scoring" / "scores_train.json")
     args = parser.parse_args()
-
-    predictions = discover_prediction_files(args.checkpoints_dir)
-    add_optional_prediction(predictions, "sbind", args.sbind)
-    add_optional_prediction(predictions, "sbind_noatt", args.sbind_noatt)
-    add_optional_prediction(predictions, "pca_ridge", args.baseline)
-
-    scores = build_scores(predictions)
+    images, behavior, mask = load_visible(args.data)
+    scorer = Scorer(images, behavior, mask)
+    methods = []
+    if args.checkpoints_dir.is_dir():
+        methods = sorted(p for p in args.checkpoints_dir.iterdir()
+                         if p.is_dir() and not p.name.startswith(".") and p.name != "__pycache__")
+    core, lr, status = {}, {}, {}
+    for mdir in methods:
+        t0 = time.time()
+        try:
+            pred_y, pred_z = stream(mdir, images, behavior.shape[-1], mdir / "eval_train.log")
+            raw, err = scorer.metrics(pred_y, pred_z), None
+        except Exception as exc:
+            raw, err = None, f"failed: {type(exc).__name__}: {exc}"
+        vals, verdict = scorer.apply_constraints(raw)
+        status[mdir.name] = err or verdict
+        core[mdir.name] = {k: vals[k] for k in CORE_METRICS}
+        lr[mdir.name] = {k: vals[k] for k in LR_METRICS}
+        print(f"[train] {mdir.name}: {status[mdir.name]} ({time.time() - t0:.1f}s)", file=sys.stderr)
+    scores = {"experiments": {CORE: {"results": core}, LONGRANGE: {"results": lr}}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w") as f:
-        json.dump(scores, f, indent=2, sort_keys=True)
+    args.output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({"status": status, "copy_last_frame_neural_mse": scorer.persistence_mse}, indent=2),
+          file=sys.stderr)
     print(json.dumps(scores, indent=2, sort_keys=True))
 
 
